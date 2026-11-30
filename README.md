@@ -166,6 +166,10 @@ Trạng thái bài: `idea → draft → review → approved → scheduled → pu
 
 Duyệt thông điệp tuần 1 · bài `needs_human` (giá, khuyến mãi, so sánh đối thủ bằng tên, y tế/tài chính/pháp lý) · bất kỳ việc chi tiền (Spark Ads, KOC, ZNS) · tài khoản bị hạn chế / token hết hạn / Post for Me lỗi 3 lần · tín hiệu đỏ (3 tuần số không tăng, nhóm dùng thử < 50 người sau 2 tuần, nhóm → cài < 20%). Khi đó `mkt/STATE.md` ghi `STATUS: NEED_HUMAN` + `Lý do` + `Cần làm`.
 
+### Chạy không người
+
+Đặt `IZI_UNATTENDED=1` (cron, `claude -p`) hoặc để [izi-company](https://github.com/lehongphuong/izi-company-plugin) mở phiên (`IZI_COMPANY=1`): hook `unattended.sh` chặn mọi hộp hỏi, và điều phối lấy câu trả lời từ tham số lệnh, rồi mục `## Trả lời sẵn` trong `CLAUDE.md` của dự án, rồi phương án được khuyên (ghi giả định vào `mkt/STATE.md`). Việc chỉ người thật làm được thì ghi `STATUS: NEED_HUMAN` kèm `Lý do` và `Cần làm` rồi dừng. Ví dụ: `IZI_UNATTENDED=1 claude -p "/mkt tick"`.
+
 ## ⚠️ Nên biết trước khi bật
 
 - `publisher` **đăng thật** lên tài khoản của bạn qua Post for Me. Tuần đầu nên chạy `/mkt review-all` để xem bài trước; đổi sang `auto` khi tin reviewer.

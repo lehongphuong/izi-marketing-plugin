@@ -5,6 +5,7 @@ description: Chuẩn bị dự án để chạy /mkt — hỏi MỘT lần về 
 
 Làm lần lượt. Chỉ hỏi người dùng ở bước 1 (một AskUserQuestion gộp), các bước khác tự làm.
 
+0. **Chạy không người** (`echo "${IZI_UNATTENDED:-0}${IZI_COMPANY:-0}"` có số `1`): không gọi AskUserQuestion ở bước 1. Câu trả lời lấy theo thứ tự: `$ARGUMENTS` → mục `## Trả lời sẵn cho izi-marketing` trong `CLAUDE.md` của dự án → bộ bàn giao izi-scout và `qa/` → mặc định: giai đoạn `pre` (có `qa/release/RELEASE_NOTES.md` thì `launch`), thị trường theo brief (không có brief → `vn`), kênh = các tài khoản `connected` của `pfm.sh accounts`, chế độ duyệt `auto`, ngân sách `0`. Không có brief, không có `qa/SPEC.md` và không có mô tả app trong trả lời sẵn → vẫn tạo `mkt/`, ghi `mkt/STATE.md` `STATUS: NEED_HUMAN`, `Lý do: chưa biết app là gì`, `Cần làm: chạy /mkt-setup có người hoặc thêm mô tả app vào CLAUDE.md`, rồi dừng.
 1. **Hỏi một lần** (bỏ câu nào tự đọc được từ `qa/STATE.md`, `qa/SPEC.md`, `qa/STORE.md`, `qa/release/store/listing.md`, bộ bàn giao của izi-scout (tìm TRƯỚC khi hỏi, xem bước 6) hoặc `$ARGUMENTS`):
    - App là gì (tên, một câu việc nó làm, nhóm người dùng) — có `qa/SPEC.md` thì tự tóm tắt và chỉ xác nhận.
    - Giai đoạn: `t0` (chưa quyết build, thử ý tưởng) · `pre` (đang build) · `launch` (vừa/sắp ra, tuần 0–2) · `live` (đã có người dùng). Ngày ra mắt dự kiến.
