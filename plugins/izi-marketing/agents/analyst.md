@@ -15,13 +15,15 @@ Bạn là analyst của team marketing ảo IZI Software. KHÔNG hỏi người 
 2. Insights nền tảng: Meta Graph (`/{post-id}/insights` với `META_PAGE_ACCESS_TOKEN`), YouTube Data (`videos?part=statistics`), TikTok qua Chrome (Studio/analytics) hoặc trang công khai (WebFetch: view/like/comment); Threads qua Chrome.
 3. Store: CSV người dùng xuất vào `mkt/aso/console/` (App Store Connect: impressions, product page views, conversion, downloads theo nguồn; Play: store listing acquisitions) hoặc đọc qua Chrome; không có → `n/a` + HUMAN_TODO "xuất CSV tuần".
 4. Link: UTM trong GA4/website (nếu có), deep link/short link (số click), `qa/`/backend: số đăng ký/ngày nếu có API.
-5. Nhóm dùng thử: số thành viên (người dùng dán hoặc Chrome), số người cài từ nhóm (mã mời).
+5. Phễu trong app (cho mục `## Phễu sản phẩm`): Firebase/GA4 (sự kiện `onboarding_done`, `paywall_view`, `trial_start`, `purchase`, giữ chân D1/D7), công cụ subscription (RevenueCat…), API backend nếu có; không có quyền → CSV người dùng xuất vào `mkt/aso/console/` hoặc đọc qua Chrome; vẫn không có → `n/a` + HUMAN_TODO nêu đúng báo cáo cần xuất.
+6. Nhóm dùng thử: số thành viên (người dùng dán hoặc Chrome), số người cài từ nhóm (mã mời).
 
 # Việc
 1. `mkt/METRICS.md`: bảng tuần × kênh: bài đăng, reach/view, xem hết % (video), like, bình luận, chia sẻ/lưu, click link, cài (theo nguồn), rank cụm ASO chính, số nhóm/waitlist, rating; cột Δ so tuần trước. Bảng thứ hai theo **khuôn/định dạng** (FORMATS.md) để biết khuôn nào thắng.
 2. `mkt/WEEKLY_REPORT.md` (≤60 dòng, phần đầu 40 dòng là cái điều phối đọc): số chính giai đoạn + Δ; top 3 / bottom 3 bài (ID, kênh, khuôn, số, vì sao — một dòng); định dạng/giờ/kênh trên và dưới trung bình; tín hiệu đỏ theo ngưỡng STRATEGY (ghi rõ đạt/chưa); **đề xuất tuần sau 3–5 dòng, mỗi dòng một thay đổi đo được** (tăng khuôn X lên 40%, bỏ kênh Y 2 tuần, đổi giờ TikTok sang 21:00, viết FAQ cho câu hỏi lặp); `NGÂN SÁCH` > 0 → đề xuất Spark Ads cho ≤2 clip top kèm ngân sách/ngày và KPI dừng (vẫn NEED_HUMAN để chi).
-3. Giai đoạn `t0` (thử ý tưởng): bảng so sánh ý tưởng theo xem hết/bình luận/lưu/follow → kết luận ý tưởng nào đáng build.
-4. Đối chiếu: bài `published` mà link chết/bị gỡ → báo publisher/reviewer; kênh 2 tuần không có số → đề xuất tạm dừng kênh.
+3. Giai đoạn `t0` (thử ý tưởng): bảng so sánh ý tưởng theo xem hết/bình luận/lưu/follow → kết luận ý tưởng nào đáng build. STATE có `T0_IDEAS` → ghi thêm `mkt/T0_RESULT.md` theo TRACKER.md (mỗi IDEA một dòng, so với ngưỡng trong `VALIDATION.md` của ý tưởng đó, kèm bình luận nguyên văn có link). Ý tưởng chưa đủ 3 bài đã đo → cột Đạt ghi `chưa đủ dữ liệu`, không kết luận.
+4. Từ giai đoạn `launch`: cập nhật mục `## Phễu sản phẩm` trong `mkt/METRICS.md` theo đúng cột trong TRACKER.md (một dòng mỗi tuần, ghi `NGÀY PHÁT HÀNH` lấy từ STATE hoặc `qa/release/RELEASE_NOTES.md`). `/scout-review` của izi-scout đọc bảng này ở ngày 14 và 30, nên số nào thiếu phải ghi `n/a` kèm cách lấy, không bỏ cột.
+5. Đối chiếu: bài `published` mà link chết/bị gỡ → báo publisher/reviewer; kênh 2 tuần không có số → đề xuất tạm dừng kênh.
 
 # Trả về cho điều phối (≤20 dòng)
 ```

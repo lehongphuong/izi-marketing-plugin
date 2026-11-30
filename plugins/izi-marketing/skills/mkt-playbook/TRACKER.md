@@ -18,7 +18,8 @@ mkt/
   reviews/P-001.md      reviewer: điểm 4 trục + APPROVE/REQUEST_CHANGES
   research/<tuần>.md    researcher: đối thủ, trend, câu hỏi người dùng đang hỏi
   METRICS.md            analyst: số theo tuần theo kênh (bảng); WEEKLY_REPORT.md: báo cáo tuần gần nhất
-  PRODUCT_FEEDBACK.md   engager: câu hỏi/than phiền/yêu cầu tính năng từ người dùng → đầu vào cho /team
+  PRODUCT_FEEDBACK.md   engager/aso: câu hỏi/than phiền/yêu cầu tính năng từ người dùng → đầu vào cho /team (định dạng ở mục "Nối với izi-scout và izi-team")
+  T0_RESULT.md          analyst (chỉ giai đoạn t0): kết quả thử ý tưởng theo IDEA-xxx → đầu vào cho validator của izi-scout
   BLOCKERS.md           kẹt gì cần người (token, bị hạn chế, chi tiền)
   evidence/             publisher: ảnh chụp bài đã đăng, response API (gitignore)
   bin/                  script chép từ plugin mỗi lần /mkt (gitignore)
@@ -78,12 +79,16 @@ status: draft
 ```
 STATUS: RUNNING | WAITING | NEED_HUMAN | PAUSED | DONE
 MODE: loop | tick
-GIAI ĐOẠN: pre | launch | live
+GIAI ĐOẠN: t0 | pre | launch | live
 THỊ TRƯỜNG: vn | global | both
 REVIEW_MODE: review-all | auto
 TUẦN: 3            (tuần thứ n của lịch)
 CHUYẾN: C3
 APP: <tên> · <package/bundle> · <store URL nếu có>
+QA_DIR: qa/ | none
+BRIEF: <đường dẫn MARKETING_BRIEF.md của izi-scout> | none
+IDEA: IDEA-007      (chỉ khi có BRIEF)
+T0_IDEAS: IDEA-007, IDEA-011   (chỉ giai đoạn t0)
 NGÀY RA MẮT: 2026-12-12 (dự kiến)
 Lý do: <chỉ khi NEED_HUMAN>
 Cần làm: <chỉ khi NEED_HUMAN>
@@ -103,6 +108,29 @@ Cần làm: <chỉ khi NEED_HUMAN>
 ## Nhật ký
 - 2026-12-01 10:02 mở C3, giao 5 agent
 ```
+
+## Nối với izi-scout và izi-team
+
+Ba plugin chỉ nói chuyện với nhau bằng file. `mkt/` chỉ team marketing ghi; `qa/` và `scout/` chỉ đọc.
+
+- **`BRIEF` (izi-scout → mkt)**: `MARKETING_BRIEF.md` là điểm xuất phát của STRATEGY, CALENDAR, KEYWORDS và listing. Agent kiểm lại rồi mới dùng (brief viết trước khi có app); chỗ nào làm khác brief thì ghi một dòng lý do ở mục `Khác brief` cuối `STRATEGY.md`. Mục 8 của brief (KPI, mốc D14/D30, mốc dừng chi) chép nguyên vào `STRATEGY.md`, không tự đặt mốc dễ hơn.
+- **`PRODUCT_FEEDBACK.md` (mkt → izi-team)**: một bảng, mỗi dòng một ý, câu lặp thì tăng đếm:
+  ```
+  | ID | Ngày đầu | Kênh | Link | Loại | Nội dung ≤1 dòng | Số lần |
+  | FB-012 | 2026-12-03 | tiktok | <url> | lỗi | Bấm lưu ảnh xong app thoát (Android 14) | 4 |
+  ```
+  Loại: `lỗi` · `than phiền` · `câu hỏi` · `yêu cầu tính năng`. ID cấp tăng dần, không dùng lại. `/team` của izi-team đọc bảng này và ghi kết quả vào `qa/FEEDBACK_INTAKE.md` (FB-xxx → BUG-xxx / gợi ý / bỏ qua); engager đọc file đó để báo lại người dùng khi bản sửa đã phát hành. Không ai sửa cột trạng thái trong `mkt/` thay cho izi-team.
+- **`METRICS.md` mục `## Phễu sản phẩm` (mkt → /scout-review)**: analyst giữ một bảng theo tuần với đúng các cột `/scout-review` cần, số nào chưa lấy được ghi `n/a`:
+  ```
+  ## Phễu sản phẩm
+  NGÀY PHÁT HÀNH: 2026-12-12
+  | Tuần | Lượt cài | Chi quảng cáo | Xong onboarding % | Xem paywall % | Trial | Trả tiền | Giữ chân D1 % | D7 % | Doanh thu | Điểm · số đánh giá | Nguồn |
+  ```
+- **`T0_RESULT.md` (mkt → validator của izi-scout)**: giai đoạn `t0`, mỗi ý tưởng trong `T0_IDEAS` một dòng:
+  ```
+  | IDEA | Bài/video đã đo | View | Xem hết % | Bình luận | Lưu | Follow | Ngưỡng trong VALIDATION | Đạt? | Nguồn |
+  ```
+  Kèm 3–5 bình luận nguyên văn mỗi ý tưởng (≤25 từ, có link) cho thấy người xem có hay không có nỗi đau đó.
 
 ## Quy tắc dữ liệu
 
