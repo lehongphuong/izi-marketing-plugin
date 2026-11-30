@@ -10,7 +10,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Made by IZI Software](https://img.shields.io/badge/made%20by-IZI%20Software-ff6b35)](https://izisoft.io)
 
-Anh em của [izi-team](https://github.com/lehongphuong/izi-team-plugin) — izi-team làm app, izi-marketing kéo người dùng.
+Anh em của [izi-scout](https://github.com/lehongphuong/izi-scout-plugin) và [izi-team](https://github.com/lehongphuong/izi-team-plugin) — izi-scout chọn app nên làm, izi-team làm app, izi-marketing kéo người dùng.
 
 </div>
 
@@ -78,6 +78,21 @@ Giai đoạn và tỷ lệ nội dung (xem `skills/mkt-playbook/FORMATS.md`):
 - **Kênh Việt Nam lẫn global**: Facebook Page/Group, Zalo OA/ZNS, Threads, TikTok Shop; và TikTok/Shorts/Reels/X/Reddit/Product Hunt cho app bán ra thế giới. `both` = hai bản viết riêng, không dịch máy.
 - **Không nhàm**: 12 khuôn bài xoay vòng, ≤30%/tuần cùng khuôn; video đổi phong cách từng clip (zoom · pan · slideshow · chat mockup · before/after · phim lemo-opuscar); cùng video khác kênh phải khác hook, caption, cover — né luật "nội dung hàng loạt" của Facebook/YouTube.
 - **An toàn tài khoản**: không agent nào đăng khi chưa qua reviewer; community và launch platform chỉ soạn, người thật đăng; chi tiền luôn hỏi; token chỉ ở `.env`, hook chặn ghi token vào `mkt/`.
+
+## Nối với izi-scout và izi-team
+
+Ba plugin chạy độc lập và chỉ trao đổi bằng file trong repo dự án:
+
+| Chiều | File | Ai dùng |
+|---|---|---|
+| izi-scout → marketing | `handoff/MARKETING_BRIEF.md` (hoặc `scout/handoff/IDEA-xxx/`) | `/mkt-setup` ghi `BRIEF:` vào STATE; strategist và aso bắt đầu từ brief thay vì nghiên cứu lại; KPI và mốc dừng lấy nguyên từ brief |
+| izi-scout → marketing (`t0`) | `VALIDATION.md` mục "Test nội dung t0" | strategist chia bài thử cho từng ý tưởng |
+| marketing → izi-scout (`t0`) | `mkt/T0_RESULT.md` | validator cập nhật kết luận kiểm chứng |
+| marketing → izi-team | `mkt/PRODUCT_FEEDBACK.md` (mỗi dòng một `FB-xxx`) | `/team feedback` biến lỗi thành bug, yêu cầu tính năng thành gợi ý |
+| izi-team → marketing | `qa/FEEDBACK_INTAKE.md`, `qa/release/RELEASE_NOTES.md` | engager báo lại người dùng khi bản sửa đã ra |
+| marketing → izi-scout | `mkt/METRICS.md` mục `Phễu sản phẩm` | `/scout-review` ngày 14 và 30 không phải hỏi bạn số liệu |
+
+Mang brief sang dự án app: `mkdir -p handoff && cp ../scout/handoff/IDEA-007/*.md handoff/` rồi `/mkt-setup`.
 
 ## Cài đặt (5 phút)
 

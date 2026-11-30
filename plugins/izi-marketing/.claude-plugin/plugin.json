@@ -1,6 +1,6 @@
 {
   "name": "izi-marketing",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Team marketing ảo cho Claude Code: Strategist → Researcher → Writer/Video/Designer → Reviewer → Publisher → Engager → Analyst chạy vòng lặp tuần (nghiên cứu → sản xuất content → duyệt → đăng → đo → học) cho app mobile/web, từ trước khi ra mắt tới sau ra mắt. Trạng thái, lịch, bài, số liệu lưu trong mkt/ của repo; đăng qua Post for Me; video bằng ffmpeg hoặc lemo-opuscar.",
   "author": { "name": "IZI Software", "url": "https://izisoft.io" },
   "homepage": "https://github.com/lehongphuong/izi-marketing-plugin",
