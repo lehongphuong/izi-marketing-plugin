@@ -77,6 +77,12 @@ Sau mỗi báo cáo: điểm danh vai rảnh, giao việc đầu tiên làm đư
 - **engager**: luôn có việc nếu có bài đã đăng.
 - **reviewer**: review lại bài vừa sửa; soát lại 3 bài đã đăng tuần trước xem còn đúng chính sách không.
 
+# CHẠY KHÔNG NGƯỜI (`IZI_UNATTENDED=1` hoặc `IZI_COMPANY=1`)
+Đầu lượt kiểm một lần: `echo "${IZI_UNATTENDED:-0}${IZI_COMPANY:-0}"` có số `1` → phiên không có ai trả lời (cron, `claude -p`, izi-company mở). Khi đó KHÔNG gọi AskUserQuestion (hook `unattended` cũng chặn). Mỗi chỗ skill này ghi "hỏi người dùng" thì lấy câu trả lời theo thứ tự: `$ARGUMENTS` → mục `## Trả lời sẵn cho izi-marketing` trong `CLAUDE.md` của dự án → mặc định bên dưới; dùng mặc định thì ghi một dòng giả định vào STATE.
+- Bước 0 duyệt thông điệp tuần 1 → phương án strategist khuyên, giữ bộ kênh strategist đề xuất (lọc theo tài khoản `connected`).
+- Bài `needs_human` và hàng đợi `review-all` → vẫn nằm ở `Hàng đợi duyệt`, không tự duyệt thay người; vòng lặp đi tiếp với bài khác.
+- Chi tiền, tài khoản bị hạn chế, token hết hạn, tín hiệu đỏ, kết quả `t0` → giữ nguyên `NEED_HUMAN`: ghi STATE rồi dừng, phiên điều phối cấp trên sẽ đọc.
+
 # CHỈ DỪNG HỎI NGƯỜI DÙNG KHI
 Chưa có `mkt/STATE.md` (nhắc `/mkt-setup`); duyệt thông điệp tuần 1 (một AskUserQuestion); bài `needs_human`/`review-all` chờ duyệt (không chặn vòng lặp — ghi `Hàng đợi duyệt`, in nhắc `/mkt approve`); mọi việc chi tiền (ads, KOC, mua ZNS); tài khoản bị hạn chế/cảnh báo chính sách; token hết hạn/thiếu; Post for Me trả lỗi 3 lần cùng một tài khoản; tín hiệu đỏ ở Bước 5. Khi đó ghi `STATUS: NEED_HUMAN`, ngay dưới `Lý do: <một câu>` và `Cần làm: <việc người dùng làm>`, rồi dừng. Mọi thứ khác: tự quyết, ghi giả định vào STATE.
 

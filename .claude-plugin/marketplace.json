@@ -7,7 +7,7 @@
       "name": "izi-marketing",
       "source": "./plugins/izi-marketing",
       "description": "Team marketing ảo: Strategist/Researcher/Writer/Video/Designer/ASO/Community/Reviewer/Publisher/Engager/Analyst chạy vòng lặp tuần nghiên cứu → sản xuất content → duyệt → đăng → đo → học cho app mobile/web, trước và sau ra mắt",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "category": "marketing"
     }
   ]
