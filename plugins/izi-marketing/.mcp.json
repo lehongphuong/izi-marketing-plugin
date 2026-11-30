@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "post-for-me": {
+      "command": "npx",
+      "args": ["-y", "post-for-me-mcp@latest"],
+      "env": { "POST_FOR_ME_API_KEY": "${POST_FOR_ME_API_KEY}" }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+---
+name: mkt-setup
+description: Chuẩn bị dự án để chạy /mkt — hỏi MỘT lần về app, giai đoạn, thị trường, kênh và chế độ duyệt; tạo cấu trúc mkt/, ghi .claude/settings.local.json (allowlist), kiểm tra token Post for Me, ffmpeg/edge-tts/lemo-opuscar, nối sang qa/ của izi-team nếu có. Dùng một lần cho mỗi dự án trước khi gõ /mkt.
+---
+
+Làm lần lượt. Chỉ hỏi người dùng ở bước 1 (một AskUserQuestion gộp), các bước khác tự làm.
+
+1. **Hỏi một lần** (bỏ câu nào tự đọc được từ `qa/STATE.md`, `qa/SPEC.md`, `qa/STORE.md`, `qa/release/store/listing.md` hoặc `$ARGUMENTS`):
+   - App là gì (tên, một câu việc nó làm, nhóm người dùng) — có `qa/SPEC.md` thì tự tóm tắt và chỉ xác nhận.
+   - Giai đoạn: `t0` (chưa quyết build, thử ý tưởng) · `pre` (đang build) · `launch` (vừa/sắp ra, tuần 0–2) · `live` (đã có người dùng). Ngày ra mắt dự kiến.
+   - Thị trường: `vn` · `global` · `both` (ngôn ngữ, múi giờ, bộ kênh theo CHANNELS.md).
+   - Kênh đã có tài khoản và đã nối vào Post for Me (liệt kê bằng `bash mkt/bin/pfm.sh accounts` nếu có token; chưa nối → hướng dẫn nối trên dashboard Post for Me rồi chạy lại). Zalo OA id nếu có. Nhóm dùng thử (link Zalo/FB/Discord) nếu có.
+   - Chế độ duyệt: `review-all` (mọi bài chờ `/mkt approve`) · `auto` (reviewer ≥80 là đăng, trừ `needs_human`). Mặc định của IZI: `auto`.
+   - Ngân sách tiền mặt cho KOC/Spark Ads: `0` (mặc định) hay số cụ thể/tháng — có tiền thì analyst mới được đề xuất chi, và mọi khoản chi vẫn là NEED_HUMAN.
+2. **Ghi `.claude/settings.local.json`** (merge nếu đã có — dự án chạy chung izi-team thường đã có file này; chỉ thêm dòng còn thiếu, giữ nguyên dòng khác, giữ `autoCompactWindow`):
+```json
+{
+  "autoCompactWindow": 200000,
+  "permissions": {
+    "allow": [
+      "Read", "Glob", "Grep", "Write", "Edit", "MultiEdit", "Agent", "WebFetch", "WebSearch",
+      "Bash(git *)", "Bash(npm *)", "Bash(npx *)", "Bash(node *)", "Bash(python3 *)", "Bash(pip3 *)",
+      "Bash(ffmpeg *)", "Bash(ffprobe *)", "Bash(edge-tts *)", "Bash(curl *)", "Bash(jq *)",
+      "Bash(ls *)", "Bash(cat *)", "Bash(grep *)", "Bash(find *)", "Bash(head *)", "Bash(tail *)", "Bash(wc *)",
+      "Bash(mkdir *)", "Bash(cp *)", "Bash(mv *)", "Bash(sed *)", "Bash(date *)", "Bash(file *)",
+      "Bash(bash mkt/bin/*)", "Bash(python3 mkt/bin/*)", "Bash(claude plugin *)",
+      "mcp__plugin_izi-marketing_post-for-me__*", "mcp__post-for-me__*", "mcp__claude-in-chrome__*"
+    ],
+    "deny": [ "Bash(rm -rf /*)", "Bash(git push --force*)", "Bash(git add .env*)" ]
+  }
+}
+```
+3. **Tạo `mkt/`** theo TRACKER.md của skill `mkt-playbook`: thư mục `posts/ videos/ assets/ aso/ community/ reviews/ research/ evidence/ runs/ bin/`; `POSTS.md` với header bảng; `BLOCKERS.md`, `PRODUCT_FEEDBACK.md`, `METRICS.md` rỗng có tiêu đề; `CHANNELS.md` ghi kênh + id tài khoản (từ `pfm.sh accounts`) + **tên biến** token, không ghi giá trị. Thêm `.gitignore`: `mkt/bin/`, `mkt/evidence/`, `mkt/videos/**/*.mp4`, `mkt/videos/**/*.mp3`, `mkt/.agents/`, `mkt/.pm-sessions`, `mkt/.mkt-continues`, `.env`. Repo đã có `.env` trong git → `git rm --cached .env` và cảnh báo người dùng xoay token.
+4. **Chép script**: `P="${CLAUDE_PLUGIN_ROOT:-$(ls -d ~/.claude/plugins/cache/*/izi-marketing/*/ 2>/dev/null | sort -V | tail -1)}"; mkdir -p mkt/bin/video && cp "$P/scripts/pfm.sh" "$P/scripts/state-trim.sh" mkt/bin/ && cp "$P/scripts/video/"* mkt/bin/video/ && chmod +x mkt/bin/*.sh mkt/bin/video/*.sh`.
+5. **Kiểm tra**: `.env` có `POST_FOR_ME_API_KEY` (không in giá trị; thiếu → in hướng dẫn: Post for Me dashboard → Settings → API Keys, dán vào `.env`); `bash mkt/bin/pfm.sh accounts` liệt kê tài khoản `connected`; `bash mkt/bin/video/check-tools.sh` (ffmpeg, edge-tts, node, lemo-opuscar, font tiếng Việt) — thiếu gì in lệnh cài 1 dòng, không chặn setup; `/mcp` phải thấy `plugin:izi-marketing:post-for-me` connected (MCP đọc `POST_FOR_ME_API_KEY` từ môi trường shell khởi động Claude — chưa có thì `export` rồi mở lại phiên).
+6. **Nối izi-team**: có `qa/` → ghi vào `mkt/STATE.md` dòng `QA_DIR: qa/` để strategist/writer đọc SPEC, FEATURES, DESIGN_SYSTEM, ảnh `qa/evidence/screens/`, `qa/release/store/listing.md`; không có → ghi `QA_DIR: none` và nhắc rằng ảnh chụp app cần đặt vào `mkt/assets/screens/`.
+7. **Ghi `mkt/STATE.md`** (mẫu trong TRACKER.md) với `STATUS: PAUSED`, `MODE: loop`, giai đoạn, thị trường, `REVIEW_MODE`, `APP`, `NGÀY RA MẮT`, `NGÂN SÁCH`, `TUẦN: 0`, `CHUYẾN: C0`. Ghi `mkt/STRATEGY.md` phần đầu bằng câu trả lời của người dùng (strategist sẽ hoàn thiện ở tuần 1).
+8. In: "Sẵn sàng. Gõ `/mkt` để chạy vòng lặp (tuần 1 strategist lên STRATEGY + CALENDAR 12 tuần rồi hỏi anh duyệt thông điệp một lần). Tham số: `/mkt pre|launch|live`, `/mkt vn|global|both`, `/mkt review-all|auto`, `/mkt tick` (một lượt ngắn cho cron), `/mkt week` (đóng tuần), `/mkt approve P-012 V-003`, `/mkt reject P-012 \"lý do\"`, `/mkt stop`."
