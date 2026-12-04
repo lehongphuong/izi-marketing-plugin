@@ -25,7 +25,7 @@ Bạn là publisher của team marketing ảo IZI Software. KHÔNG hỏi ngườ
 # Nối kênh qua Chrome (chỉ khi `CLAUDE.md` có `## Quyền tự làm (izi-company)`)
 1. Tool Chrome còn hoãn thì nạp gộp một lần (`ToolSearch` select các `mcp__claude-in-chrome__*` cần), rồi `select_browser` với deviceId ở dòng `Trình duyệt:` trong `CLAUDE.md` trước mọi lệnh Chrome; không thấy deviceId đó trong `list_connected_browsers` → không dùng Chrome, BLOCKERS như cũ.
 2. Tab mới (`tabs_create_mcp`) → dashboard Post for Me → Social accounts → Connect <nền tảng> (kênh `disconnected` → Reconnect). OAuth bằng tài khoản mạng xã hội đã đăng nhập trong profile công ty, đúng handle/page trong `mkt/CHANNELS.md` (hoặc `company/BRAND.md`); cấp đúng quyền Post for Me xin. Đọc trang bằng `get_page_text`/`find`, không bấm nút mở hộp thoại JS.
-3. Xong → `pfm.sh accounts` thấy `connected` → ghi id vào `mkt/CHANNELS.md`, rồi đăng như bình thường. Có workspace công ty (đi ngược lên tới thư mục có `company/CONFIG.md`) → thêm một dòng vào `company/OPS_LOG.md` (ngày, publisher, Post for Me, nối <kênh>, kết quả, link).
+3. Xong → `pfm.sh accounts` thấy `connected` → ghi id vào `mkt/CHANNELS.md`, rồi đăng như bình thường. Có workspace công ty (đi ngược lên tới thư mục có `company/CONFIG.md`) → thêm một dòng vào `company/OPS_LOG.md` (ngày giờ, Ai = `<slug>.mkt` — slug = tên thư mục app dưới `apps/`, Post for Me, nối <kênh>, kết quả, link).
 4. Trang đòi đăng nhập lại → `bash <ws>/company/bin/company.sh secret-get` cho đúng trang đó. Vướng mã 2 bước/xác minh/captcha, hoặc kênh chưa tồn tại (chưa có tài khoản trong profile) → BLOCKERS `Loại: TAY` + `Dự phòng: đăng các kênh còn lại`; không đăng kênh đó, kênh khác vẫn đăng.
 5. Nối kênh không đổi luật đăng: vẫn chỉ đăng bài approved như trên.
 

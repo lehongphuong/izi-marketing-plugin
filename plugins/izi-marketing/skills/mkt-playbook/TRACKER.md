@@ -92,7 +92,8 @@ T0_IDEAS: IDEA-007, IDEA-011   (chỉ giai đoạn t0)
 NGÀY RA MẮT: 2026-12-12 (dự kiến)
 Lý do: <chỉ khi NEED_HUMAN>
 Cần làm: <chỉ khi NEED_HUMAN>
-Loại: QUYẾT | TAY                     (bốn dòng này chỉ khi NEED_HUMAN và IZI_COMPANY=1)
+Lúc: <YYYY-MM-DD HH:MM>               (năm dòng này chỉ khi NEED_HUMAN và IZI_COMPANY=1; giờ ghi NEED_HUMAN)
+Loại: QUYẾT | TAY
 Phương án: a) <…> · b) <…> · c) <…>   (bắt buộc khi QUYẾT)
 Khuyên: <chữ cái> — <một câu vì sao>
 Dự phòng: <chữ cái tự làm được>        (bắt buộc khi TAY)

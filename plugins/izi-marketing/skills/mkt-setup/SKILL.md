@@ -33,14 +33,25 @@ Làm lần lượt. Chỉ hỏi người dùng ở bước 1 (một AskUserQuest
 ```
 3. **Tạo `mkt/`** theo TRACKER.md của skill `mkt-playbook`: thư mục `posts/ videos/ assets/ aso/ community/ reviews/ research/ evidence/ runs/ bin/`; `POSTS.md` với header bảng; `BLOCKERS.md`, `PRODUCT_FEEDBACK.md`, `METRICS.md` rỗng có tiêu đề; `CHANNELS.md` ghi kênh + id tài khoản (từ `pfm.sh accounts`) + **tên biến** token, không ghi giá trị. Thêm `.gitignore`: `mkt/bin/`, `mkt/evidence/`, `mkt/videos/**/*.mp4`, `mkt/videos/**/*.mp3`, `mkt/.agents/`, `mkt/.pm-sessions`, `mkt/.mkt-continues`, `.env`. Repo đã có `.env` trong git → `git rm --cached .env` và cảnh báo người dùng xoay token.
 4. **Chép script**: `P="${CLAUDE_PLUGIN_ROOT:-$(ls -d ~/.claude/plugins/cache/*/izi-marketing/*/ 2>/dev/null | sort -V | tail -1)}"; mkdir -p mkt/bin/video && cp "$P/scripts/pfm.sh" "$P/scripts/state-trim.sh" mkt/bin/ && cp "$P/scripts/video/"* mkt/bin/video/ && chmod +x mkt/bin/*.sh mkt/bin/video/*.sh`.
-5. **Kiểm tra**: `.env` có `POST_FOR_ME_API_KEY` (không in giá trị). Thiếu:
-   - `CLAUDE.md` có `## Quyền tự làm (izi-company)` và dashboard Post for Me đã đăng nhập trong profile Chrome công ty → **tự lấy**: `select_browser` deviceId ở dòng `Trình duyệt:` của CLAUDE.md, tab mới → dashboard → Settings → API Keys → chưa có key thì Create (tên `izi-<slug>`) → bấm Copy (không đọc, không in giá trị). Lưu qua clipboard, giá trị không qua ngữ cảnh:
+5. **Kiểm tra key Post for Me** (không bao giờ in giá trị). Post for Me dùng **một key cấp công ty** cho mọi app:
+   ```bash
+   ws=$(d=$PWD; while [ "$d" != / ] && [ ! -f "$d/company/CONFIG.md" ]; do d=$(dirname "$d"); done; [ -f "$d/company/CONFIG.md" ] && echo "$d")
+   [ -n "$ws" ] && bash "$ws/company/bin/company.sh" secret-has POST_FOR_ME_API_KEY
+   ```
+   - **Có workspace và `yes`** → dùng key công ty, ghi vào `.env` qua đường ống (giá trị không qua ngữ cảnh), không tạo key mới:
      ```bash
-     ws=$(d=$PWD; while [ "$d" != / ] && [ ! -f "$d/company/CONFIG.md" ]; do d=$(dirname "$d"); done; [ -f "$d/company/CONFIG.md" ] && echo "$d")
-     [ -n "$ws" ] && pbpaste | bash "$ws/company/bin/company.sh" secret-set POST_FOR_ME_API_KEY
-     touch .env && sed -i '' '/^POST_FOR_ME_API_KEY=/d' .env && printf 'POST_FOR_ME_API_KEY=%s\n' "$(pbpaste)" >> .env; pbcopy </dev/null
+     touch .env && sed -i '' '/^POST_FOR_ME_API_KEY=/d' .env
+     printf 'POST_FOR_ME_API_KEY=%s\n' "$(bash "$ws/company/bin/company.sh" secret-get POST_FOR_ME_API_KEY)" >> .env
      ```
-     Có workspace → thêm một dòng `company/OPS_LOG.md` (ngày, mkt-setup, Post for Me, tạo/copy API key, kết quả). Trang đòi đăng nhập lại → `bash "$ws/company/bin/company.sh" secret-get` cho đúng trang đó; vướng mã 2 bước → dòng dưới.
+   - **Có workspace và `no`** (công ty chưa có key), `CLAUDE.md` có `## Quyền tự làm (izi-company)` và dashboard Post for Me đã đăng nhập trong profile Chrome công ty → **tự tạo key dùng chung cả công ty**, tên `izi-<tên thư mục workspace>` (`basename "$ws"`); không tạo key cho từng app. `select_browser` deviceId ở dòng `Trình duyệt:` của CLAUDE.md, tab mới → dashboard → Settings → API Keys → Create (tên trên) → bấm Copy (không đọc, không in giá trị). Lưu qua clipboard, giá trị không qua ngữ cảnh:
+     ```bash
+     pbpaste | bash "$ws/company/bin/company.sh" secret-set POST_FOR_ME_API_KEY; pbcopy </dev/null
+     bash "$ws/company/bin/company.sh" secret-has POST_FOR_ME_API_KEY   # phải ra yes
+     touch .env && sed -i '' '/^POST_FOR_ME_API_KEY=/d' .env
+     printf 'POST_FOR_ME_API_KEY=%s\n' "$(bash "$ws/company/bin/company.sh" secret-get POST_FOR_ME_API_KEY)" >> .env
+     ```
+     Thêm một dòng `company/OPS_LOG.md` (ngày giờ, Ai = `<slug>.mkt` — slug = tên thư mục app dưới `apps/`, Post for Me, tạo API key `izi-<workspace>`, kết quả). Trang đòi đăng nhập lại → `bash "$ws/company/bin/company.sh" secret-get` cho đúng trang đó; vướng mã 2 bước → dòng dưới.
+   - **Không có workspace** → `.env` có `POST_FOR_ME_API_KEY` thì dùng; thiếu → dòng dưới.
    - Không có mục Quyền tự làm (hoặc vướng mã 2 bước) → in hướng dẫn: Post for Me dashboard → Settings → API Keys, dán vào `.env`.
 
    `bash mkt/bin/pfm.sh accounts` liệt kê tài khoản `connected`; kênh trong `CHANNELS.md`/`Trả lời sẵn` chưa nối hoặc `disconnected` → có Quyền tự làm thì nối luôn qua Chrome theo mục "Nối kênh qua Chrome" của agent `publisher` (hoặc giao publisher), không thì ghi BLOCKERS; `bash mkt/bin/video/check-tools.sh` (ffmpeg, edge-tts, node, lemo-opuscar, font tiếng Việt) — thiếu gì in lệnh cài 1 dòng, không chặn setup; `/mcp` phải thấy `plugin:izi-marketing:post-for-me` connected (MCP đọc `POST_FOR_ME_API_KEY` từ môi trường shell khởi động Claude — chưa có thì `export` rồi mở lại phiên).
