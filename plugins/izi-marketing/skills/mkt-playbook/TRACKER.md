@@ -92,6 +92,11 @@ T0_IDEAS: IDEA-007, IDEA-011   (chỉ giai đoạn t0)
 NGÀY RA MẮT: 2026-12-12 (dự kiến)
 Lý do: <chỉ khi NEED_HUMAN>
 Cần làm: <chỉ khi NEED_HUMAN>
+Lúc: <YYYY-MM-DD HH:MM>               (năm dòng này chỉ khi NEED_HUMAN và IZI_COMPANY=1; giờ ghi NEED_HUMAN)
+Loại: QUYẾT | TAY
+Phương án: a) <…> · b) <…> · c) <…>   (bắt buộc khi QUYẾT)
+Khuyên: <chữ cái> — <một câu vì sao>
+Dự phòng: <chữ cái tự làm được>        (bắt buộc khi TAY)
 
 ## Chuyến hiện tại
 - C3: writer#1 P-012 P-013 · writer#2 P-014 · video#1 V-005 · designer A-009 · community C-004 · base CALENDAR tuần 3

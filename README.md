@@ -170,6 +170,8 @@ Duyệt thông điệp tuần 1 · bài `needs_human` (giá, khuyến mãi, so s
 
 Đặt `IZI_UNATTENDED=1` (cron, `claude -p`) hoặc để [izi-company](https://github.com/lehongphuong/izi-company-plugin) mở phiên (`IZI_COMPANY=1`): hook `unattended.sh` chặn mọi hộp hỏi, và điều phối lấy câu trả lời từ tham số lệnh, rồi mục `## Trả lời sẵn` trong `CLAUDE.md` của dự án, rồi phương án được khuyên (ghi giả định vào `mkt/STATE.md`). Việc chỉ người thật làm được thì ghi `STATUS: NEED_HUMAN` kèm `Lý do` và `Cần làm` rồi dừng. Ví dụ: `IZI_UNATTENDED=1 claude -p "/mkt tick"`.
 
+Dưới izi-company (0.2.0): `NEED_HUMAN` ghi thêm `Loại: QUYẾT | TAY`, `Phương án`, `Khuyên`, `Dự phòng` — CEO của công ty trả lời câu `QUYẾT` (thông điệp tuần 1, bài held, tín hiệu đỏ, đổi kênh) ngay trong lượt và ghi vào mục `## Quyết định của CEO (izi-company)` của `CLAUDE.md`; chi tiền đi cổng G5 của công ty; chỉ `TAY` (kênh mới, mã 2 bước) tới bạn. `CLAUDE.md` có `## Quyền tự làm (izi-company)` thì publisher và mkt-setup tự nối kênh, tự lấy API key Post for Me qua Chrome profile công ty.
+
 ## ⚠️ Nên biết trước khi bật
 
 - `publisher` **đăng thật** lên tài khoản của bạn qua Post for Me. Tuần đầu nên chạy `/mkt review-all` để xem bài trước; đổi sang `auto` khi tin reviewer.
@@ -214,9 +216,10 @@ plugins/izi-marketing/
 ## Lộ trình
 
 - [x] 0.1 — khung team, vòng lặp tuần, Post for Me, video ffmpeg, playbook VN + global
-- [ ] 0.2 — văn phòng theo dõi (`/mkt-office`, Kanban lịch content + số tuần này, tái dùng office của izi-team)
-- [ ] 0.3 — Zalo OA/ZNS và Meta Graph trực tiếp cho engager (bình luận đầu, inbox) · đọc store console tự động
-- [ ] 0.4 — A/B hook tự động (2 bản cùng clip, analyst chọn) · Spark Ads cho clip thắng khi có ngân sách
+- [x] 0.2 — chạy dưới CEO izi-company: `NEED_HUMAN` kèm `Loại: QUYẾT | TAY` + phương án; publisher tự nối/nối lại kênh qua Chrome; mkt-setup tự lấy `POST_FOR_ME_API_KEY` từ dashboard
+- [ ] 0.3 — văn phòng theo dõi (`/mkt-office`, Kanban lịch content + số tuần này, tái dùng office của izi-team)
+- [ ] 0.4 — Zalo OA/ZNS và Meta Graph trực tiếp cho engager (bình luận đầu, inbox) · đọc store console tự động
+- [ ] 0.5 — A/B hook tự động (2 bản cùng clip, analyst chọn) · Spark Ads cho clip thắng khi có ngân sách
 
 ## Đóng góp
 
