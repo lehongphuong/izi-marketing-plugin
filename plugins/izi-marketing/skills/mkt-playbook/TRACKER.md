@@ -28,7 +28,7 @@ mkt/
 
 ## `mkt/CHANNELS.md` — bảng "Bộ kênh"
 
-Cột bắt buộc: `Vai | Kênh | … | Đăng qua | Trạng thái | Kiểm lúc`. Ô **Trạng thái mở đầu bằng đúng một từ khoá** dưới đây (Trụ sở izi-company và điều phối đọc từ khoá này; ghi chú để sau dấu ` — `):
+Cột bắt buộc: `Vai | Kênh | Tài khoản | … | Đăng qua | Trạng thái | Kiểm lúc`. `Tài khoản` = `@handle · <id Post for Me>` của **đúng** tài khoản app này đăng (`—` khi chưa có); cùng nền tảng có thể có nhiều tài khoản của các app/nước khác trong Post for Me, publisher và Trụ sở chỉ nhận tài khoản khớp handle/id ở ô này. Workspace izi-company: handle lấy từ bộ kênh của app trong `company/BRAND.md`. Ô **Trạng thái mở đầu bằng đúng một từ khoá** dưới đây (Trụ sở izi-company và điều phối đọc từ khoá này; ghi chú để sau dấu ` — `):
 
 | Từ khoá | Nghĩa | Ai đăng |
 |---|---|---|
@@ -97,6 +97,8 @@ STATUS: RUNNING | WAITING | NEED_HUMAN | PAUSED | DONE
 MODE: loop | tick
 GIAI ĐOẠN: t0 | pre | launch | live
 THỊ TRƯỜNG: vn | global | both
+NƯỚC: vn          (mã ISO 2 chữ của nước chính: vn, us, kr, in…; ngôn ngữ và giờ đăng theo CHANNELS.md)
+NGÔN NGỮ: vi      (vi, en, ko, ja, hi…; mọi bài kênh chính viết bằng ngôn ngữ này)
 REVIEW_MODE: review-all | auto
 TUẦN: 3            (tuần thứ n của lịch)
 CHUYẾN: C3

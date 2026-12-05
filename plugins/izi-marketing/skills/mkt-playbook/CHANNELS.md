@@ -1,6 +1,10 @@
 # CHANNELS — luật và nhịp từng kênh (writer, video, publisher, reviewer đọc)
 
-Bộ kênh theo thị trường. `THỊ TRƯỜNG: both` = app có bản VN và bản quốc tế → mỗi bài chữ viết một bản tiếng Việt cho kênh VN và một bản tiếng Anh cho kênh global, **không dịch máy một bản dùng cả hai**: hook, ví dụ, đơn vị, giọng phải viết lại cho từng thị trường.
+Bộ kênh theo thị trường. **Một tài khoản = một nước = một ngôn ngữ**: thuật toán TikTok/Reels/Shorts/Facebook đẩy bài trước cho người đang theo dõi và tương tác với kênh, nên kênh đang có người xem Hàn mà đăng bài cho Ấn Độ thì bài bị đẩy sai người, tương tác thấp, cả kênh tụt (và người theo dõi cũ bỏ theo dõi). Không đăng bài nước/ngôn ngữ này lên kênh của nước khác, kể cả khi kênh đúng nước đang `chờ tài khoản` — để bài trong kho. Trong workspace izi-company, kênh của app là **bộ kênh** ghi ở `company/BRAND.md` (bộ chung, bộ `tt:<nước>` dùng chung cho mọi app cùng nước, hoặc bộ riêng của app).
+
+**TikTok khoanh vùng theo nơi tạo tài khoản** (SIM/IP lúc đăng ký): tài khoản tạo từ VN chủ yếu ra người xem VN dù đăng tiếng gì. Thị trường nước ngoài mà tài khoản TikTok không tạo ở nước đó → strategist xếp YouTube Shorts và Instagram Reels làm kênh video chính, TikTok phụ; analyst kiểm tỷ lệ người xem theo nước sau 2 tuần (WEEKLY_REPORT).
+
+`THỊ TRƯỜNG: both` = app có bản VN và bản quốc tế → mỗi bài chữ viết một bản tiếng Việt cho kênh VN và một bản tiếng Anh cho kênh global, **không dịch máy một bản dùng cả hai**: hook, ví dụ, đơn vị, giọng phải viết lại cho từng thị trường.
 
 | Kênh | Thị trường | Vai trò | Nhịp gợi ý | Định dạng thắng | Giới hạn kỹ thuật | Đăng qua |
 |---|---|---|---|---|---|---|
@@ -23,6 +27,18 @@ Bộ kênh theo thị trường. `THỊ TRƯỜNG: both` = app có bản VN và 
 **Ai đăng.** Kênh/tài khoản **của công ty** (page, kênh, blog, group của mình) luôn do agent đăng: Post for Me nếu có API, không thì publisher qua Chrome (`đăng qua Chrome`) khi dự án có `## Quyền tự làm (izi-company)`. "Chỉ người thật" chỉ dành cho nhóm/diễn đàn/카페/subreddit **của người khác**. Kênh chưa có tài khoản ghi `chờ tài khoản` (không ghi "bỏ"): publisher kiểm lại mỗi lượt, có là đăng kho ngay. Từ khoá cột Trạng thái: TRACKER.md mục `mkt/CHANNELS.md`.
 
 ## Giờ đăng mặc định (theo múi giờ thị trường; analyst điều chỉnh sau 2 tuần)
+
+Nước khác VN/US: giờ theo múi giờ của `NƯỚC` (bảng dưới), khung giờ như VN: Facebook 11:30 và 19:30, TikTok/Reels/Shorts 12:00, 19:00, 21:00, Threads 08:00, 12:30, 21:00 **giờ địa phương**, rồi đổi sang UTC khi lên lịch.
+
+| Nước | Ngôn ngữ | Múi giờ | | Nước | Ngôn ngữ | Múi giờ |
+|---|---|---|---|---|---|---|
+| vn | vi | UTC+7 | | in | en (hi khi brief ghi) | UTC+5:30 |
+| us | en | ET (UTC−5/−4) | | id | id | UTC+7 |
+| gb | en | UTC+0/+1 | | th | th | UTC+7 |
+| kr | ko | UTC+9 | | ph | en | UTC+8 |
+| jp | ja | UTC+9 | | br | pt | UTC−3 |
+| tw | zh-Hant | UTC+8 | | de/fr/es | de/fr/es | UTC+1/+2 |
+
 
 - VN (Asia/Saigon): Facebook 11:30 và 19:30; TikTok 12:00, 19:00, 21:00; Threads 08:00, 12:30, 21:00; Zalo broadcast 20:00.
 - Global (ưu tiên US): TikTok/Shorts 07:00, 12:00, 19:00 giờ ET (= 19:00, 00:00, 07:00 VN); X 09:00 ET; Reddit theo sub.
