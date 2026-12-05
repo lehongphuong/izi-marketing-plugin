@@ -153,26 +153,54 @@ def pcm_to_wav(pcm, path, rate=24000, ch=1, width=2):
 
 
 # ---------- chọn giọng ----------
-def voice_for(engine, lang, voice):
-    """voice có thể là "" | tên | "engine:tên,engine:tên". Trả tên giọng hợp với engine (hoặc mặc định)."""
-    default = (VOICES.get(engine, {}).get(lang) or [""])[0]
-    if engine == "elevenlabs": default = os.environ.get("ELEVENLABS_VOICE_ID") or get_key("ELEVENLABS_VOICE_ID") or default
-    if not voice: return default
+# Giới tính giọng (f/m) — make-reel dùng để xen kẽ nam/nữ khi hai vai không chỉ định giọng cho engine đang dùng.
+GENDER = {**{n: "f" for n in ("Zephyr", "Kore", "Leda", "Aoede", "Callirrhoe", "Autonoe", "Despina", "Erinome", "Laomedeia",
+                              "Achernar", "Gacrux", "Pulcherrima", "Vindemiatrix", "Sulafat")},
+          **{n: "m" for n in ("Puck", "Charon", "Fenrir", "Orus", "Enceladus", "Iapetus", "Umbriel", "Algieba", "Algenib",
+                              "Rasalgethi", "Alnilam", "Schedar", "Achird", "Zubenelgenubi", "Sadachbia", "Sadaltager")},
+          "banmai": "f", "lannhi": "f", "linhsan": "f", "thuminh": "f", "myan": "f", "leminh": "m", "giahuy": "m",
+          "21m00Tcm4TlvDq8ikWAM": "f", "pNInz6obpgDQGcFmaJgB": "m",
+          **{v: ("f" if k == 0 else "m") for vs in VOICES["edge"].values() for k, v in enumerate(vs)}}
+
+def voice_match(engine, lang, voice):
+    """Như voice_for nhưng trả None khi tên không hợp với engine (thay vì giọng mặc định)."""
+    if not voice: return None
     if ":" in voice and voice.split(":", 1)[0].strip() in ENGINES:
         for part in voice.split(","):
             if ":" in part:
                 e, v = part.split(":", 1)
-                if e.strip() == engine: return v.strip()
-        return default
+                if e.strip() == engine and v.strip(): return v.strip()
+        return None
     v = voice.strip()
-    if engine == "gemini": return v if v in GEMINI_NAMES else default
+    if engine == "gemini": return v if v in GEMINI_NAMES else None
     if engine == "chirp":
         if "Chirp3-HD" in v: return v
-        return f"{LANGS[lang]}-Chirp3-HD-{v}" if v in GEMINI_NAMES else default
-    if engine == "fpt": return v.lower() if v.lower() in VOICES["fpt"]["vi"] else default
-    if engine == "elevenlabs": return v if re.fullmatch(r"[A-Za-z0-9]{16,32}", v) and not v.endswith("Neural") else default
-    if engine == "edge": return v if v.endswith("Neural") else default
-    return default
+        return f"{LANGS[lang]}-Chirp3-HD-{v}" if v in GEMINI_NAMES else None
+    if engine == "fpt": return v.lower() if v.lower() in VOICES["fpt"]["vi"] else None
+    if engine == "elevenlabs": return v if re.fullmatch(r"[A-Za-z0-9]{16,32}", v) and not v.endswith("Neural") else None
+    if engine == "edge": return v if v.endswith("Neural") else None
+    return None
+
+def voice_for(engine, lang, voice):
+    """voice có thể là "" | tên | "engine:tên,engine:tên". Trả tên giọng hợp với engine (hoặc mặc định)."""
+    default = (VOICES.get(engine, {}).get(lang) or [""])[0]
+    if engine == "elevenlabs": default = os.environ.get("ELEVENLABS_VOICE_ID") or get_key("ELEVENLABS_VOICE_ID") or default
+    return voice_match(engine, lang, voice) or default
+
+def gender_of(engine, voice):
+    """'f' | 'm' | None (không rõ)."""
+    v = voice or ""
+    if engine == "chirp" and "Chirp3-HD-" in v: v = v.split("Chirp3-HD-", 1)[1]
+    return GENDER.get(v)
+
+def voice_pool(engine, lang):
+    """Mọi giọng chọn được cho engine + ngôn ngữ, giọng gợi ý (VOICES) đứng trước."""
+    base = list(VOICES.get(engine, {}).get(lang) or [])
+    if engine in ("gemini", "chirp"):
+        names = base if engine == "gemini" else [b.split("Chirp3-HD-", 1)[1] for b in base]
+        names += [n for n in GEMINI_NAMES if n not in names]
+        return names if engine == "gemini" else [f"{LANGS[lang]}-Chirp3-HD-{n}" for n in names]
+    return base
 
 
 # ---------- engine ----------
