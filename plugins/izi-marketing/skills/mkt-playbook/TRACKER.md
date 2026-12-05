@@ -9,14 +9,21 @@ mkt/
   CALENDAR.md           strategist: lịch 12 tuần × kênh × định dạng × chủ đề; PM cập nhật tuần
   CHANNELS.md           mkt-setup/strategist: kênh, id tài khoản (KHÔNG token), giới hạn đăng/ngày, giờ đăng, quy tắc riêng
   POSTS.md              bảng tổng 1 dòng/bài (publisher cập nhật trạng thái)
-  posts/P-001-<slug>.md writer: nội dung + hook + CTA + UTM + nhật ký review
-  videos/V-001-<slug>/  video: scenes.json, script.md, out.mp4, cover.png, caption.md, các biến thể hook
-  videos/STYLE.md       video: phong cách đã chốt cho kênh (bảng xoay vòng phong cách)
-  assets/               designer: ảnh bài, thumbnail, ảnh store, logo; assets/SOURCES.md ghi nguồn + giấy phép
+  posts/P-001-<slug>.md writer: nội dung + hook + CTA + UTM + nhật ký review (+ mục `## Loc` của localizer)
+  videos/V-001-<slug>/  creative/video/localizer: brief.md, script.md, loc.md, reel.json, rec/, out*.mp4, contact.png, render.json… (mục videos/ dưới)
+  videos/STYLE.md       creative/video: bảng khuôn V1–V10 đã dùng (xoay khuôn)
+  swipe/                creative: SWIPE.md (kho mẫu video đang thắng SW-xxx) + frames/SW-xxx.jpg
+  creative/             creative: HOOKS.md (kho hook), COMMENTS.md (engager gom bình luận hay → V3)
+  koc/                  koc: PIPELINE.md, CODES.md, BRIEF.md, TEMPLATES.md, msgs/K-xxx.md
+  footage/              INBOX/ (anh/nhân viên thả clip thật, gitignore) + LOG.md (clip → đã dùng ở V-xxx)
+  assets/               designer: ảnh bài, thumbnail, ảnh store, logo, BRAND.md; assets/SOURCES.md ghi nguồn + giấy phép
+  assets/music/         creative: <mood>-<nn>.mp3 (gitignore) + LIBRARY.md
+  assets/fonts/         fetch-assets.sh: font OFL + LICENSES.md
+  assets/broll/         broll.py: <provider>-<id>.mp4 (gitignore; nguồn ghi assets/SOURCES.md)
   aso/                  aso: KEYWORDS.md, listing-ios.md, listing-android.md, RANK_LOG.md
-  community/            community: TARGETS.md (nhóm/diễn đàn/KOC), QUEUE.md (bài chờ người thật đăng)
-  reviews/P-001.md      reviewer: điểm 4 trục + APPROVE/REQUEST_CHANGES
-  research/<tuần>.md    researcher: đối thủ, trend, câu hỏi người dùng đang hỏi
+  community/            community: TARGETS.md (nhóm/diễn đàn), QUEUE.md (bài chờ người thật đăng)
+  reviews/P-001.md      reviewer: điểm 5 trục + AI_LOOK + APPROVE/REQUEST_CHANGES (REVIEW.md)
+  research/<tuần>.md    researcher: đối thủ, từ khoá, câu hỏi người dùng đang hỏi, chính sách (trend định dạng/âm thanh → swipe/)
   METRICS.md            analyst: số theo tuần theo kênh (bảng); WEEKLY_REPORT.md: báo cáo tuần gần nhất
   PRODUCT_FEEDBACK.md   engager/aso: câu hỏi/than phiền/yêu cầu tính năng từ người dùng → đầu vào cho /team (định dạng ở mục "Nối với izi-scout và izi-team")
   T0_RESULT.md          analyst (chỉ giai đoạn t0): kết quả thử ý tưởng theo IDEA-xxx → đầu vào cho validator của izi-scout
@@ -44,8 +51,9 @@ Ví dụ: `chờ tài khoản — Naver cần xác minh SĐT KR (H-016 mục 3);
 
 ## ID và trạng thái
 
-- Bài chữ: `P-001` …; video: `V-001` …; ảnh/asset: `A-001`; bài cộng đồng (người thật đăng): `C-001`. Cấp ID = số lớn nhất trong `POSTS.md` + 1 (grep trước khi cấp).
-- Trạng thái bài (cột `status` trong POSTS.md): `idea` → `draft` → `review` → `approved` → `scheduled` → `published` → `measured`; nhánh phụ: `changes` (reviewer trả), `rejected` (người dùng từ chối, ghi lý do), `failed` (đăng lỗi), `held` (chờ người: giá, đối thủ, tiền).
+- Bài chữ: `P-001` …; video: `V-001` …; ảnh/asset: `A-001`; bài cộng đồng (người thật đăng): `C-001`. Cấp ID = số lớn nhất trong `POSTS.md` + 1 (grep trước khi cấp). Mẫu swipe: `SW-001` (số lớn nhất trong `swipe/SWIPE.md` + 1); KOC: `K-001` (số lớn nhất trong `koc/PIPELINE.md` + 1). Không dùng lại ID.
+- Trạng thái bài (cột `status` trong POSTS.md): `idea` → `draft` → `review` → `approved` → `scheduled` → `published` → `measured`; nhánh phụ: `changes` (reviewer trả), `rejected` (người dùng từ chối hoặc trượt 2 vòng review, ghi lý do), `failed` (đăng lỗi), `held` (chờ người: giá, đối thủ, tiền).
+- Bài dừng theo lệnh của anh/người dùng (vd dừng video kiểu cũ chưa đăng): ô Status ghi `rejected — dừng <YYYY-MM-DD> theo lệnh anh` (từ khoá trước, ghi chú sau ` — `), thêm một dòng Nhật ký trong file bài; bài đã `scheduled` thì publisher huỷ lịch trước. Publisher **không bao giờ đăng** bài `rejected`.
 - Chế độ duyệt (`REVIEW_MODE` trong STATE): `review-all` = approved vẫn chờ người gõ `/mkt approve`; `auto` = reviewer APPROVE là publisher đăng, trừ bài có cờ `needs_human: yes` (chạm giá/khuyến mãi, so sánh đối thủ bằng tên, chi tiền, nội dung y tế/tài chính/pháp lý).
 
 ## `POSTS.md`
@@ -54,7 +62,10 @@ Ví dụ: `chờ tài khoản — Naver cần xác minh SĐT KR (H-016 mục 3);
 | ID | Kênh | Định dạng | Chủ đề | Giai đoạn | Tuần | Status | Đăng lúc | Link | UTM | needs_human |
 |---|---|---|---|---|---|---|---|---|---|---|
 | P-001 | fb-page | bài ảnh | nỗi đau #1 | pre | C1 | published | 2026-12-02 19:00 | https://… | utm_campaign=c1_pain1 | no |
+| V-012 | tiktok | video V2 | trễ ca 1 phút | pre | C2 | approved | | | utm_campaign=c2_late | no |
 ```
+
+Video: cột `Định dạng` ghi `video <khuôn>` (vd `video V2`) để analyst đo theo khuôn × hook.
 
 ## `posts/P-xxx-<slug>.md`
 
@@ -81,6 +92,9 @@ status: draft
 
 ## Nguồn / dữ kiện đã kiểm (mọi con số, tính năng → trỏ về qa/SPEC.md, FEATURES.md hoặc URL)
 
+## Loc
+(localizer ghi, cùng định dạng `loc.md` của video: `VERDICT: NATURAL | REWRITTEN` + bảng cũ → mới → lý do)
+
 ## Nhật ký
 - 2026-12-01 writer: nháp v1
 - 2026-12-01 reviewer: 84/100 APPROVE — reviews/P-001.md
@@ -88,7 +102,113 @@ status: draft
 
 ## `videos/V-xxx-<slug>/`
 
-`script.md` (hook ≤3s, 3–6 cảnh, CTA cuối, lời đọc từng cảnh, ảnh cần) · `scenes.json` (đầu vào cho `mkt/bin/video/make-short.py`) · `out.mp4` + `out.srt` · `cover.png` · `caption.md` (caption riêng từng kênh: tiktok/reels/shorts/fb khác nhau, không copy y hệt) · `hooks.md` (2–3 biến thể hook để A/B). Phim đinh làm bằng lemo-opuscar nằm ở `videos/F-xxx-<slug>/` kèm `STYLE` đã dùng.
+Luồng: `creative` brief.md → `video` script.md + reel.json (`make-reel.py --dry-run`) → `localizer` loc.md (bắt buộc trước render) → `video` `make-reel.py --hook-variants` → reviewer → publisher. Video báo `NEED_BRIEF` khi thiếu brief, `NEED_LOC` khi chưa có loc.md.
+
+| File | Ai ghi | Nội dung |
+|---|---|---|
+| `brief.md` | creative | mẫu dưới; bắt buộc có `SW-xxx` (REVIEW.md A6) |
+| `script.md` | video | khuôn, lời đọc + chữ từng cảnh, nguồn hình từng cú, CTA, nhật ký sửa; dòng `EDGE_OK: <ngày> — <lý do>` chỉ điều phối ghi (chấp nhận giọng edge — A2) |
+| `loc.md` | localizer | mẫu dưới (A7) |
+| `reel.json` | video (localizer sửa `say`/`text`/`hooks`) | đầu vào `mkt/bin/video/make-reel.py` (định dạng trong script: lang, size, voice, music, captions, max_shot, scenes, hooks) |
+| `rec/` | video | quay màn hình app thật (`screenrec.sh`), gitignore |
+| `out.mp4`, `out-h2.mp4`, `out-h3.mp4` | make-reel.py | bản chính + biến thể hook 2, 3 (chỉ thay cảnh 1) |
+| `out.srt`, `out.txt` | make-reel.py | phụ đề, lời đọc |
+| `contact.png` | make-reel.py | 1 khung/giây, lưới 6 cột — reviewer xem |
+| `render.json` | make-reel.py | `duration`, `scenes[]` (`src_type` video/image/card, `dur`, `shots`), `max_shot_len`, `static_ratio`, `card_ratio`, `tts` (`engine`, `voices`, `fallback`), `music.file`, `captions_mode`, `flags` ⊂ {`edge_tts_fallback`, `no_music`, `static_ratio>0.3`, `card_ratio>0.25`, `shot>2.5s`, `no_real_footage`, `over_45s`} — video tự kiểm trước khi giao reviewer |
+| `cover.png` | video/designer | frame có chữ hook to, không badge |
+| `caption.md` | video (localizer soát) | caption riêng từng kênh: tiktok/reels/shorts (title ≤100)/fb khác nhau; dòng 1 = tên series + số tập khi đăng tài khoản chung; cờ AI theo CHANNELS.md |
+| `hooks.md` | video | 3 hook (chữ + lời + hình frame 0), hook nào ở file nào (`out` / `out-h2` / `out-h3`) |
+
+Clip cũ dựng bằng `make-short.py` còn `scenes.json` — chỉ để dựng lại, clip mới không dùng. Phim lemo-opuscar ở `videos/F-xxx-<slug>/` kèm `STYLE` (không cho kênh video chính — FORMATS.md).
+
+`brief.md` (creative):
+```
+ID: V-012 · App: <tên> · Ngôn ngữ: vi · Khuôn: V2 · Series: Chuyện làm ca #7 | —
+Mẫu tham chiếu: SW-014 (giữ: nhịp cắt 1s + chữ POV · đổi: bối cảnh quán, lời)
+Khái niệm: <1 câu>
+Ai sẽ gửi cho ai, vì sao: <nhân viên ca gửi cho đồng nghiệp — vì ai cũng từng bị ghi trễ oan>
+Hook: 1) chữ "…" (≤8 từ) · lời "…" (≤1,5s) · frame 0: <hình>  2) …  3) …
+Shot list:
+| # | nguồn (screenrec | broll:<từ khoá> | footage:<file> | screen:<ảnh> | card) | ≤2s | nội dung |
+Nhạc: mkt/assets/music/upbeat-03.mp3 | mood: upbeat
+Giọng: engine auto · giọng <tên> · style "<chỉ dẫn diễn xuất>"
+CTA: <một CTA theo giai đoạn | không — vòng lặp>
+```
+
+`loc.md` (localizer):
+```
+ID: V-012 · Ngôn ngữ: vi · VERDICT: NATURAL | REWRITTEN
+| Chỗ (cảnh/hook/caption) | Cũ | Mới | Lý do |
+Phát âm: <số/ký hiệu/tên riêng đã viết lại cách đọc trong `say`>
+```
+
+`videos/STYLE.md` (một dòng mỗi video, xoay khuôn — FORMATS.md):
+```
+| ID | khuôn | SW tham chiếu | nhạc | engine giọng | ngày |
+| V-012 | V2 | SW-014 | upbeat-03 | gemini | 2026-12-06 |
+```
+
+## `swipe/` và `creative/` (creative ghi)
+
+`swipe/SWIPE.md` — ≥20 video top 30 ngày mỗi tuần; khung hook chụp vào `swipe/frames/SW-xxx.jpg`. Không tải lại, không đăng lại video người khác.
+```
+| SW | nền tảng | link | tài khoản (follower) | view | ngày | hook 3s đầu (nguyên văn chữ + lời) | khuôn (V1–V10) | âm thanh/nhạc | vì sao thắng (1 câu) | remix cho app (1 câu) |
+```
+
+`creative/HOOKS.md` — kho hook theo mẫu:
+```
+| công thức | ví dụ nguyên văn | ngôn ngữ | nguồn (SW-xxx) | đã dùng (V-xxx) | hook rate 3s | trạng thái: mới | đang thử | thắng | thua |
+```
+
+`creative/COMMENTS.md` — engager gom bình luận hay/câu hỏi lặp (nguồn cho V3); bình luận đã dùng thêm `→ V-xxx` ở cuối dòng:
+```
+| ngày | kênh | link | bình luận nguyên văn (≤25 từ) | loại: câu hỏi | than phiền | hài | tranh luận | ghi chú |
+```
+
+## `koc/` (koc ghi)
+
+`koc/PIPELINE.md`:
+```
+| K | nền tảng | @handle + link | follower | view TB | ngách | điểm | trạng thái | lần liên hệ | ngày | mã Pro | link video | view 48h | view 7d | quyền dùng lại | ghi chú |
+```
+Trạng thái: `found` → `contacted` → `replied` → `agreed` → `code_sent` → `posted` → `measured`; nhánh: `declined` (không bao giờ liên hệ lại), `no_reply` (sau 1 lần nhắc), `wants_fee` (ghi mức giá ở ghi chú), `skip`.
+
+- `koc/CODES.md`: `| mã/cách cấp | nền tảng | thời hạn | trạng thái free | sent:K-xxx |` — mã Pro (App Store offer/promo code, Play promo code, cờ Pro backend); hết mã → koc báo `NEED_CODES: n`.
+- `koc/BRIEF.md`: app 1 câu, 3 điểm thật (chỉ tính năng `merged`), điều không được nói (từ STRATEGY), nhãn quảng cáo bắt buộc (CHANNELS.md), 3 khái niệm gợi ý (không ép kịch bản), hashtag, cách nhận mã.
+- `koc/TEMPLATES.md`: mẫu tin theo ngôn ngữ, chỗ trống bắt buộc cho câu riêng nhắc **một video cụ thể** của KOC; dòng đầu `LOC: <ngày> NATURAL | REWRITTEN` do localizer ghi. Koc chỉ nhắn khi có dòng `LOC:` + `koc/BRIEF.md` + ≥1 mã `free` trong CODES.md.
+- `koc/msgs/K-xxx.md`: nhật ký hội thoại, chỉ nội dung cần (ngày, ai nói, tóm tắt/nguyên văn điều đã thoả thuận); không lưu thông tin riêng ngoài thông tin công khai.
+
+## `footage/` và `assets/music/`
+
+- `footage/INBOX/`: anh/nhân viên thả clip thật 20–40s (founder, nhân viên, quán/lớp thật). Video agent dùng xong không xoá file.
+- `footage/LOG.md`:
+  ```
+  | file | ngày nhận | ai quay | nội dung (1 dòng) | người trong hình đồng ý | đã dùng ở (V-xxx) |
+  ```
+  Cột "đồng ý" chưa rõ → không dùng cảnh có mặt người đó.
+- `assets/music/LIBRARY.md` — ≥15 bài, file `<mood>-<nn>.mp3`, mood ∈ `upbeat | chill | drama | funny | emotional`:
+  ```
+  | file | mood | bpm ước | độ dài | link | giấy phép | ngày |
+  ```
+- `assets/SOURCES.md` (ảnh, b-roll, nhạc, font): `| <file> | <provider> | <url trang> | <tác giả> | <giấy phép> | <ngày> |` — `broll.py` tự thêm dòng.
+- `assets/BRAND.md` (designer): nhận diện kênh + mục `## Phụ đề video` (font, màu chữ, màu highlight, viền) cho khối `captions` của `reel.json`.
+
+## `.gitignore` (mkt-setup ghi; thiếu dòng nào thì thêm)
+
+```
+.env
+mkt/bin/
+mkt/evidence/
+mkt/videos/**/*.mp4
+mkt/videos/**/*.mp3
+mkt/videos/**/rec/
+mkt/assets/broll/
+mkt/assets/music/*.mp3
+mkt/footage/INBOX/
+mkt/.agents/
+mkt/.pm-sessions
+mkt/.mkt-continues
+```
 
 ## `STATE.md` (mẫu — văn phòng/PM đọc; dòng đơn `Khóa: giá trị` ở đầu, mục nhiều dòng là `## Tên mục` + `- …`, mục rỗng ghi `(trống)`)
 
@@ -99,6 +219,8 @@ GIAI ĐOẠN: t0 | pre | launch | live
 THỊ TRƯỜNG: vn | global | both
 NƯỚC: vn          (mã ISO 2 chữ của nước chính: vn, us, kr, in…; ngôn ngữ và giờ đăng theo CHANNELS.md)
 NGÔN NGỮ: vi      (vi, en, ko, ja, hi…; mọi bài kênh chính viết bằng ngôn ngữ này)
+GIỌNG: gemini/<voice> · style "<chỉ dẫn diễn xuất>" | chưa chọn   (giọng thương hiệu, chọn sau voice-test)
+KOC: on | off      (koc chỉ liên hệ khi on, hoặc khi CLAUDE.md có `## Quyền tự làm (izi-company)`)
 REVIEW_MODE: review-all | auto
 TUẦN: 3            (tuần thứ n của lịch)
 CHUYẾN: C3
@@ -132,6 +254,8 @@ Dự phòng: <chữ cái tự làm được>        (bắt buộc khi TAY)
 - 2026-12-01 10:02 mở C3, giao 5 agent
 ```
 
+Tín hiệu sub agent báo điều phối (một dòng trong báo cáo, điều phối đọc đúng tên): `NEED_BRIEF` (video thiếu `brief.md`), `NEED_LOC` (chưa có `loc.md`), `BUFFER` (đệm video `approved` chưa đăng của app, <2 → mở sản xuất), `KOC_LEADS` (KOC mới tìm được), `SPLIT` (app đủ điều kiện tách tài khoản — CHANNELS.md), `NEED_CODES` (hết mã Pro), `WANTS_FEE` (KOC đòi phí → gom `QUYẾT (G5)`).
+
 ## Nối với izi-scout và izi-team
 
 Ba plugin chỉ nói chuyện với nhau bằng file. `mkt/` chỉ team marketing ghi; `qa/` và `scout/` chỉ đọc.
@@ -159,7 +283,7 @@ Ba plugin chỉ nói chuyện với nhau bằng file. `mkt/` chỉ team marketin
 
 - Mọi con số về app (số người dùng, thời gian tiết kiệm, giá) phải có nguồn trong mục "Nguồn / dữ kiện đã kiểm"; không có nguồn → không viết (reviewer chặn).
 - Token/API key: chỉ ở `.env` gốc dự án (`POST_FOR_ME_API_KEY`, `ZALO_OA_ACCESS_TOKEN`…); `CHANNELS.md` ghi tên biến, không ghi giá trị. Hook `secret-guard` chặn ghi token vào `mkt/`.
-- Ảnh: chỉ ảnh chụp app của mình, ảnh designer tự làm, hoặc Unsplash/Pexels/Pixabay có ghi nguồn trong `assets/SOURCES.md`. Không lấy ảnh người thật, ảnh thương hiệu khác, ảnh từ Google Images.
-- Nhạc: chỉ thư viện miễn phí có giấy phép (YouTube Audio Library, Pixabay Music) hoặc nhạc nền của nền tảng khi đăng; ghi nguồn.
-- Nội dung do AI tạo: TikTok bật `is_ai_generated` khi video có AI avatar/giọng tổng hợp đóng vai người; YouTube bật `contains_synthetic_media` cùng điều kiện. Video chỉ có ảnh chụp app + chữ + giọng đọc thuyết minh không cần cờ.
-- Lưu trữ cuối tuần: `reviews/`, `research/<tuần>`, `WEEKLY_REPORT.md` bản tuần → `runs/<ngày>-tuan<n>/`; `posts/`, `videos/`, `POSTS.md`, `METRICS.md` giữ nguyên (lịch sử để analyst so sánh).
+- Ảnh/video: chỉ quay màn hình/ảnh chụp app của mình, ảnh designer tự làm, footage trong `footage/INBOX/` (người trong hình đồng ý, ghi `footage/LOG.md`), hoặc Unsplash/Pexels/Pixabay có ghi nguồn trong `assets/SOURCES.md`. Không lấy ảnh/clip người thật khác, ảnh thương hiệu khác, ảnh từ Google Images, video của người khác (SWIPE chỉ ghi link + 1 khung tham chiếu).
+- Nhạc: chỉ thư viện có giấy phép thương mại (Pixabay Music, YouTube Audio Library, FMA CC-BY) ghi trong `assets/music/LIBRARY.md` + `SOURCES.md`, hoặc âm thanh Commercial Music Library của nền tảng chọn lúc đăng. Không nhúng nhạc trend có bản quyền.
+- Nội dung do AI tạo: theo CHANNELS.md mục "Công bố AI, quảng cáo & nhạc" — mọi giọng TTS (`render.json` `tts.engine`, kể cả fpt/edge) → TikTok `is_ai_generated: yes`, YouTube `contains_synthetic_media: true`; chỉ giọng người thật + hình thật → `no`. Không badge trên hình.
+- Lưu trữ cuối tuần: `reviews/`, `research/<tuần>`, `WEEKLY_REPORT.md` bản tuần → `runs/<ngày>-tuan<n>/`; `posts/`, `videos/`, `swipe/`, `creative/`, `koc/`, `footage/LOG.md`, `POSTS.md`, `METRICS.md` giữ nguyên (lịch sử để analyst so sánh).
