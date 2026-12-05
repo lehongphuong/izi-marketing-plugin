@@ -82,7 +82,7 @@ Giai đoạn và tỷ lệ nội dung (xem `skills/mkt-playbook/FORMATS.md`):
 - **Đo rồi mới đổi**: analyst kéo số thật (Post for Me results, insights, store console, UTM) theo kênh × khuôn; tuần sau tăng khuôn thắng, bỏ khuôn thua. Content không đo = không học.
 - **Nối thẳng với code**: đọc `qa/SPEC.md`, `FEATURES.md`, `RELEASE_NOTES`, ảnh chụp, mockup của izi-team làm nguyên liệu; trả lại `mkt/PRODUCT_FEEDBACK.md` (người dùng hỏi gì, than gì) để `/team` đưa vào đợt sau. Reviewer chặn mọi câu hứa tính năng chưa `merged`.
 - **Kênh Việt Nam lẫn global**: Facebook Page/Group, Zalo OA/ZNS, Threads, TikTok Shop; và TikTok/Shorts/Reels/X/Reddit/Product Hunt cho app bán ra thế giới. `both` = hai bản viết riêng, không dịch máy.
-- **Không nhìn ra AI**: video theo 10 khuôn V1–V10 lấy từ video đang viral thật (chuyện tin nhắn, POV, trả lời bình luận, quiz, danh sách đáng lưu, khoảnh khắc ăn tiền, remix trend, founder, trước/sau, series nhân vật), ≤2 liên tiếp cùng khuôn, ≤40%/tuần; cắt ≤2s, không badge "MOCKUP" trên hình, giọng Gemini/Chirp/FPT thay edge-tts, nhạc có giấy phép; bài chữ 12 khuôn, ≤30%/tuần; cùng video khác kênh phải khác hook, caption, cover — né luật "nội dung hàng loạt" của Facebook/YouTube.
+- **Không nhìn ra AI**: video theo 10 khuôn V1–V10 lấy từ video đang viral thật (chuyện tin nhắn, POV, trả lời bình luận, quiz, danh sách đáng lưu, khoảnh khắc ăn tiền, remix trend, founder, trước/sau, series nhân vật), ≤2 liên tiếp cùng khuôn, ≤40%/tuần; cắt ≤2s, không badge "MOCKUP" trên hình, giọng Gemini/Chirp/FPT thay edge-tts, nhạc có giấy phép; bài chữ 9 khuôn, ≤30%/tuần; cùng video khác kênh phải khác hook, caption, cover — né luật "nội dung hàng loạt" của Facebook/YouTube.
 - **An toàn tài khoản**: không agent nào đăng khi chưa qua reviewer; community và launch platform chỉ soạn, người thật đăng; chi tiền luôn hỏi; token chỉ ở `.env`, hook chặn ghi token vào `mkt/`.
 
 ## Nối với izi-scout và izi-team
@@ -140,7 +140,7 @@ my-project/
 | `/mkt koc on` · `off` | bật/tắt agent koc liên hệ KOC |
 | `/mkt tick` | một lượt ngắn cho cron: đăng bài đến hạn, engager, số liệu, rồi dừng |
 | `/mkt week` | ép đóng tuần ngay |
-| `/mkt plan` | chỉ chạy strategist + researcher |
+| `/mkt plan` | chỉ chạy strategist + researcher + creative (lên chiến lược, lịch, kho mẫu SWIPE, brief), không sản xuất |
 | `/mkt "chủ đề…"` | ưu tiên chủ đề/chiến dịch tuần này |
 | `/mkt stop` | tạm dừng (STATUS: PAUSED) |
 
@@ -159,7 +159,7 @@ mkt/
   videos/V-xxx-<slug>/  brief.md · script.md · loc.md · reel.json · rec/ · out.mp4 (+ out-h2/h3) · contact.png · render.json · caption.md
   swipe/ creative/      SWIPE.md + frames/ (kho video mẫu) · HOOKS.md · COMMENTS.md
   koc/                  PIPELINE.md · CODES.md (mã Pro) · BRIEF.md · TEMPLATES.md · msgs/
-  footage/INBOX/        bạn/nhân viên thả clip thật 20–40s vào đây mỗi tuần (gitignore)
+  footage/INBOX/        bạn/nhân viên thả clip thật 20–40s vào đây mỗi tuần, kèm tên người quay + người trong hình đã đồng ý (gitignore)
   assets/music|fonts|broll/  nhạc có giấy phép + LIBRARY.md · font OFL · b-roll Pexels/Pixabay; nguồn ghi ở assets/SOURCES.md
   METRICS.md · WEEKLY_REPORT.md   số theo tuần × kênh × khuôn, báo cáo tuần
   PRODUCT_FEEDBACK.md             câu hỏi/than phiền/yêu cầu từ người dùng → đầu vào cho /team
@@ -174,13 +174,13 @@ Trạng thái bài: `idea → draft → review → approved → scheduled → pu
 Luồng một video (mỗi app 1 video/ngày, luôn đệm ≥2 video approved):
 ```
 creative  brief.md   mẫu SW-xxx đang viral · khuôn V1–V10 · 3 hook · shot list ≤2s/cú · nhạc · giọng · "ai gửi cho ai, vì sao"
-  → video     script.md + reel.json — quay màn hình app thật (screenrec + mobile-mcp) / b-roll / footage INBOX / ảnh app; make-reel --dry-run
+  → video     script.md + reel.json — quay màn hình app thật (screenrec + mobile-mcp) > footage INBOX > b-roll > ảnh app > card; make-reel --dry-run
   → localizer loc.md — sửa lời/chữ/caption cho tự nhiên như người bản xứ (bắt buộc trước render)
   → video     make-reel --hook-variants → out.mp4 + out-h2/h3, contact.png, render.json (flags: static_ratio, no_music, edge_tts_fallback…)
   → reviewer  thang mới + trượt cứng A1–A10 → publisher (kênh chính + biến thể hook lên kênh phụ, cờ AI đúng nền tảng)
 ```
 
-- `mkt/bin/video/make-reel.py reel.json out.mp4` — dựng video kiểu người làm: cắt ≤2s, ảnh tĩnh luôn chuyển động, phụ đề từng cụm 3 từ có highlight (vẽ bằng Pillow, không cần `drawtext`), nhạc ducking theo giọng, loudnorm −14 LUFS, hook ở frame 0. `tts.py` (giọng nhiều engine), `broll.py` (Pexels/Pixabay, ghi giấy phép), `screenrec.sh` (simulator/adb), `fetch-assets.sh` (font), `voice-test.sh` (nghe thử giọng), `check-tools.sh`. `make-short.py` cũ giữ để dựng lại clip cũ.
+- `python3 mkt/bin/video/make-reel.py mkt/videos/V-xxx-<slug>/reel.json mkt/videos/V-xxx-<slug>/out.mp4 [--dry-run|--hook-variants]` (chạy từ gốc dự án) — dựng video kiểu người làm: cắt ≤2s, ảnh tĩnh luôn chuyển động, phụ đề từng cụm 3 từ có highlight (vẽ bằng Pillow, không cần `drawtext`), nhạc ducking theo giọng, loudnorm −14 LUFS, hook ở frame 0. `tts.py` (giọng nhiều engine), `broll.py` (Pexels/Pixabay, ghi giấy phép), `screenrec.sh` (simulator/adb), `fetch-assets.sh` (font), `voice-test.sh` (nghe thử giọng), `check-tools.sh`. `make-short.py` cũ giữ để dựng lại clip cũ.
 
 Công cụ miễn phí trước — không engine nào bắt buộc trả tiền:
 
@@ -218,7 +218,7 @@ Dưới izi-company (0.2.0): `NEED_HUMAN` ghi thêm `Loại: QUYẾT | TAY`, `Ph
 - Nhóm Facebook/Reddit/diễn đàn của người khác: plugin **không đăng**, chỉ soạn vào `mkt/community/QUEUE.md`. Dùng phần mềm nuôi nick/seeding tự động là cách nhanh nhất mất tài khoản.
 - TikTok Content Posting API cần app Post for Me được TikTok duyệt mới đăng public; trước đó bài vào dạng draft trong app.
 - Model đã đặt theo vai: strategist/reviewer/designer/creative/localizer Opus · còn lại Sonnet. Đổi trong frontmatter `agents/*.md`.
-- `koc` **nhắn thật** cho KOC bằng tài khoản app (≤10 liên hệ mới/ngày/nền tảng, ≤30/tuần/app, nhắc tối đa 1 lần, không hứa tiền, bắt buộc nhãn quảng cáo). Tắt bằng `/mkt koc off`.
+- `koc` **nhắn thật** cho KOC bằng tài khoản app (≤10 liên hệ mới/ngày/nền tảng, ≤30/tuần/app, nhắc tối đa 1 lần, không hứa tiền, bắt buộc nhãn quảng cáo) qua Claude in Chrome đã nối; không có Chrome thì koc chỉ soạn tin vào `mkt/community/QUEUE.md` cho bạn gửi. Tắt bằng `/mkt koc off` (luôn chặn nhắn).
 - Giọng TTS giống người → bài gắn cờ nội dung AI trên TikTok/YouTube (tự gắn nhãn không giảm phân phối; Luật AI VN 134/2025/QH15).
 
 ## Tuỳ biến

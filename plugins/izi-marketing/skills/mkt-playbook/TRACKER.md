@@ -7,7 +7,7 @@ mkt/
   STATE.md              CHỈ điều phối ghi — trạng thái vòng lặp (xem mẫu dưới)
   STRATEGY.md           strategist: chân dung, nỗi đau, thông điệp, giọng, kênh, điều CẤM nói, từ cấm
   CALENDAR.md           strategist: lịch 12 tuần × kênh × định dạng × chủ đề; PM cập nhật tuần
-  CHANNELS.md           mkt-setup/strategist: kênh, id tài khoản (KHÔNG token), giới hạn đăng/ngày, giờ đăng, quy tắc riêng
+  CHANNELS.md           mkt-setup/strategist: kênh, id tài khoản (KHÔNG token), giới hạn đăng/ngày, giờ đăng, quy tắc riêng; mục `## Khung giờ trên tài khoản chung` chỉ strategist ghi (mkt-setup tạo/khởi tạo, publisher chỉ đọc)
   POSTS.md              bảng tổng 1 dòng/bài (publisher cập nhật trạng thái)
   posts/P-001-<slug>.md writer: nội dung + hook + CTA + UTM + nhật ký review (+ mục `## Loc` của localizer)
   videos/V-001-<slug>/  creative/video/localizer: brief.md, script.md, loc.md, reel.json, rec/, out*.mp4, contact.png, render.json… (mục videos/ dưới)
@@ -107,33 +107,51 @@ Luồng: `creative` brief.md → `video` script.md + reel.json (`make-reel.py --
 | File | Ai ghi | Nội dung |
 |---|---|---|
 | `brief.md` | creative | mẫu dưới; bắt buộc có `SW-xxx` (REVIEW.md A6) |
-| `script.md` | video | khuôn, lời đọc + chữ từng cảnh, nguồn hình từng cú, CTA, nhật ký sửa; dòng `EDGE_OK: <ngày> — <lý do>` chỉ điều phối ghi (chấp nhận giọng edge — A2) |
+| `script.md` | video | khuôn, lời đọc + chữ từng cảnh, nguồn hình từng cú, CTA, nhật ký sửa; dòng `EDGE_OK: <ngày> — <lý do>` (chấp nhận giọng edge — A2): điều phối quyết, video ghi theo lời dặn của điều phối, không tự ghi |
 | `loc.md` | localizer | mẫu dưới (A7) |
-| `reel.json` | video (localizer sửa `say`/`text`/`hooks`) | đầu vào `mkt/bin/video/make-reel.py` (định dạng trong script: lang, size, voice, music, captions, max_shot, scenes, hooks) |
+| `reel.json` | video (localizer sửa `say`/`text`/`hooks`) | đầu vào `mkt/bin/video/make-reel.py` (định dạng trong script: lang, size, voice, voices, music, captions, max_shot, scenes, hooks). Giọng theo cảnh: map `voices` của reel (`{"<vai>": {"gemini": …, "chirp": …, "fpt": …, "elevenlabs": …, "edge": …, "style": …, "rate": …}}` — engine chung cả reel) + cảnh có lời `"voice": {"role": "<vai>", "voice": …, "style": …, "rate": …}` (khoá tuỳ chọn; chuỗi `"<vai>"` = `{"role": "<vai>"}`) — cú pháp đủ ở FORMATS.md mục Series & nhân vật; cảnh footage người nói `"keep_audio": true` (giữ âm gốc, `say` chỉ làm phụ đề) |
 | `rec/` | video | quay màn hình app thật (`screenrec.sh`), gitignore |
 | `out.mp4`, `out-h2.mp4`, `out-h3.mp4` | make-reel.py | bản chính + biến thể hook 2, 3 (chỉ thay cảnh 1) |
 | `out.srt`, `out.txt` | make-reel.py | phụ đề, lời đọc |
 | `contact.png` | make-reel.py | 1 khung/giây, lưới 6 cột — reviewer xem |
-| `render.json` | make-reel.py | `duration`, `scenes[]` (`src_type` video/image/card, `dur`, `shots`), `max_shot_len`, `static_ratio`, `card_ratio`, `tts` (`engine`, `voices`, `fallback`), `music.file`, `captions_mode`, `flags` ⊂ {`edge_tts_fallback`, `no_music`, `static_ratio>0.3`, `card_ratio>0.25`, `shot>2.5s`, `no_real_footage`, `over_45s`} — video tự kiểm trước khi giao reviewer |
+| `render.json` | make-reel.py | `duration`, `scenes[]` (`src_type` video/image/card, `dur`, `shots`), `max_shot_len`, `static_ratio`, `card_ratio`, `tts` (`engine`, `voices` = giọng thực dùng, `roles` = `{vai: giọng}`, `fallback`), `music.file`, `captions_mode`, `flags` ⊂ {`edge_tts_fallback`, `no_music`, `static_ratio>0.3`, `card_ratio>0.25`, `shot>2.5s`, `no_real_footage`, `over_45s`} — video tự kiểm trước khi giao reviewer |
 | `cover.png` | video/designer | frame có chữ hook to, không badge |
 | `caption.md` | video (localizer soát) | caption riêng từng kênh: tiktok/reels/shorts (title ≤100)/fb khác nhau; dòng 1 = tên series + số tập khi đăng tài khoản chung; cờ AI theo CHANNELS.md |
 | `hooks.md` | video | 3 hook (chữ + lời + hình frame 0), hook nào ở file nào (`out` / `out-h2` / `out-h3`) |
 
-Clip cũ dựng bằng `make-short.py` còn `scenes.json` — chỉ để dựng lại, clip mới không dùng. Phim lemo-opuscar ở `videos/F-xxx-<slug>/` kèm `STYLE` (không cho kênh video chính — FORMATS.md).
+Lệnh (chạy từ gốc dự án): `python3 mkt/bin/video/make-reel.py mkt/videos/V-xxx-<slug>/reel.json mkt/videos/V-xxx-<slug>/out.mp4 [--dry-run|--hook-variants]`. Clip cũ dựng bằng `make-short.py` còn `scenes.json` — chỉ để dựng lại, clip mới không dùng. Phim lemo-opuscar ở `videos/F-xxx-<slug>/` kèm `STYLE` (không cho TikTok/Reels/Shorts/kênh video chính — FORMATS.md).
 
-`brief.md` (creative):
+`brief.md` (creative — mẫu duy nhất, agent khác dẫn về đây):
 ```
-ID: V-012 · App: <tên> · Ngôn ngữ: vi · Khuôn: V2 · Series: Chuyện làm ca #7 | —
-Mẫu tham chiếu: SW-014 (giữ: nhịp cắt 1s + chữ POV · đổi: bối cảnh quán, lời)
-Khái niệm: <1 câu>
-Ai sẽ gửi cho ai, vì sao: <nhân viên ca gửi cho đồng nghiệp — vì ai cũng từng bị ghi trễ oan>
-Hook: 1) chữ "…" (≤8 từ) · lời "…" (≤1,5s) · frame 0: <hình>  2) …  3) …
-Shot list:
-| # | nguồn (screenrec | broll:<từ khoá> | footage:<file> | screen:<ảnh> | card) | ≤2s | nội dung |
-Nhạc: mkt/assets/music/upbeat-03.mp3 | mood: upbeat
-Giọng: engine auto · giọng <tên> · style "<chỉ dẫn diễn xuất>"
-CTA: <một CTA theo giai đoạn | không — vòng lặp>
+# V-012 · brief
+App: <tên> · Ngôn ngữ: vi · Giai đoạn: pre · Nhóm: giải trí (không nhắc app) | về app | hội thoại
+Khuôn: V2 POV trên cảnh thật · Series: Chuyện làm ca #7 | —
+SW: SW-031 (giữ: nhịp cắt 1s + chữ POV · đổi: bối cảnh quán, lời) · SW-027 (nhịp cắt)
+Khái niệm: <1 câu — chuyện gì xảy ra, với ai>
+Ai sẽ gửi cho ai, vì sao: <vd "nhân viên ca gửi cho đồng nghiệp — ai cũng từng bị ghi trễ oan">  (không trả lời được → đổi khái niệm)
+## Hook (3 biến thể, khác loại thật)
+| # | loại | chữ frame 0 (≤8 từ) | lời (≤1,5s) | hình frame 0 (đang chuyển động) |
+| h1 | tình huống | … | … | … |
+| h2 | câu hỏi | … | … | … |
+| h3 | con số / phản đề | … | … | … |
+## Shot list (mỗi cú ≤2s · tổng 20–40s · ≥1 cú nguồn video)
+| # | nguồn | nội dung | vai (cú có lời) | lời | chữ trên hình | giây |
+| 1 | footage:mkt/footage/INBOX/quan-01.mp4@1.2-3.0 | … | chị chủ | (hook) | (hook) | 1.8 |
+| 2 | broll:barista coffee shop morning | … | kể | … | — | 1.5 |
+| 3 | screenrec: mở app → bấm "Vào ca" → hiện "Đúng giờ" | khoảnh khắc ăn tiền | bạn part-time | … | … | 2.0 |
+| 4 | screen:qa/evidence/screens/mobile/salary.png | … | — | — | … | 1.6 |
+| 5 | card | … | — | — | … | 1.2 |
+Nguồn hợp lệ: screenrec | broll:<từ khoá> | footage:<file>[@in-out] | screen:<ảnh> | card
+Tỉ lệ dự kiến: video <x>% · ảnh <y>% (≤30) · card <z>% (≤25)
+## Âm thanh
+Nhạc: mkt/assets/music/chill-03.mp3 (chill, ~95 bpm)  | chưa có: mood <…> → NEED_MUSIC
+Giọng: engine auto · người kể = dòng `GIỌNG:` của STATE · vai nhân vật: chị chủ, bạn part-time (giọng từng vai theo `## Series` trong STRATEGY) · style "<chỉ dẫn diễn xuất>"  (V8: giữ âm gốc)
+## CTA
+<một CTA đúng giai đoạn | không — vòng lặp> · vị trí: lời cuối | chữ cuối | caption
+## Ghi chú cho video
+Cần quay: <thao tác app> · b-roll: <từ khoá tiếng Anh> · tính năng nhắc tới (phải merged): … · không badge/nhãn trên hình
 ```
+Cột "vai": mỗi cú có lời ghi một vai (`kể` = người kể, giọng `GIỌNG:`; hoặc tên nhân vật series) — video chép thành `"voice": {"role": "<vai>"}` trong `reel.json`.
 
 `loc.md` (localizer):
 ```
@@ -155,14 +173,14 @@ Phát âm: <số/ký hiệu/tên riêng đã viết lại cách đọc trong `sa
 | SW | nền tảng | link | tài khoản (follower) | view | ngày | hook 3s đầu (nguyên văn chữ + lời) | khuôn (V1–V10) | âm thanh/nhạc | vì sao thắng (1 câu) | remix cho app (1 câu) |
 ```
 
-`creative/HOOKS.md` — kho hook theo mẫu:
+`creative/HOOKS.md` — kho hook theo mẫu (ID `H-xxx` tiếp số lớn nhất trong file):
 ```
-| công thức | ví dụ nguyên văn | ngôn ngữ | nguồn (SW-xxx) | đã dùng (V-xxx) | hook rate 3s | trạng thái: mới | đang thử | thắng | thua |
+| H-xxx | công thức (chỗ trống {…}) | ví dụ nguyên văn | loại: tình huống | câu hỏi | con số | phản đề | ngôn ngữ | nguồn (SW-xxx) | đã dùng (V-xxx) | hook rate 3s · view | trạng thái: mới | đang thử | thắng | thua |
 ```
 
-`creative/COMMENTS.md` — engager gom bình luận hay/câu hỏi lặp (nguồn cho V3); bình luận đã dùng thêm `→ V-xxx` ở cuối dòng:
+`creative/COMMENTS.md` — engager gom bình luận hay/câu hỏi lặp (nguồn cho V3); câu lặp thì tăng `số lần`, không thêm dòng; creative dùng xong ghi V-xxx vào cột cuối:
 ```
-| ngày | kênh | link | bình luận nguyên văn (≤25 từ) | loại: câu hỏi | than phiền | hài | tranh luận | ghi chú |
+| ngày | kênh | link bình luận | @người (công khai) | nguyên văn (≤30 từ) | loại: câu hỏi | than phiền | hài | tranh luận | hay | số lần | gợi ý V3 (1 dòng) | dùng ở (V-xxx) |
 ```
 
 ## `koc/` (koc ghi)
@@ -173,19 +191,23 @@ Phát âm: <số/ký hiệu/tên riêng đã viết lại cách đọc trong `sa
 ```
 Trạng thái: `found` → `contacted` → `replied` → `agreed` → `code_sent` → `posted` → `measured`; nhánh: `declined` (không bao giờ liên hệ lại), `no_reply` (sau 1 lần nhắc), `wants_fee` (ghi mức giá ở ghi chú), `skip`.
 
-- `koc/CODES.md`: `| mã/cách cấp | nền tảng | thời hạn | trạng thái free | sent:K-xxx |` — mã Pro (App Store offer/promo code, Play promo code, cờ Pro backend); hết mã → koc báo `NEED_CODES: n`.
+- `koc/CODES.md` (người thật/ops thêm mã, koc không tự tạo mã):
+  ```
+  | mã/cách cấp | nền tảng (ios | android | web) | thời hạn | trạng thái: free | sent:K-xxx | ngày gửi |
+  ```
+  Mã Pro = App Store offer/promo code, Play promo code, cờ Pro backend; hết mã → koc báo `NEED_CODES: n`.
 - `koc/BRIEF.md`: app 1 câu, 3 điểm thật (chỉ tính năng `merged`), điều không được nói (từ STRATEGY), nhãn quảng cáo bắt buộc (CHANNELS.md), 3 khái niệm gợi ý (không ép kịch bản), hashtag, cách nhận mã.
-- `koc/TEMPLATES.md`: mẫu tin theo ngôn ngữ, chỗ trống bắt buộc cho câu riêng nhắc **một video cụ thể** của KOC; dòng đầu `LOC: <ngày> NATURAL | REWRITTEN` do localizer ghi. Koc chỉ nhắn khi có dòng `LOC:` + `koc/BRIEF.md` + ≥1 mã `free` trong CODES.md.
+- `koc/TEMPLATES.md`: mẫu tin theo ngôn ngữ, chỗ trống bắt buộc cho câu riêng nhắc **một video cụ thể** của KOC; dòng đầu `LOC: <ngày> NATURAL|REWRITTEN` **chỉ localizer ghi** (koc không tự ghi/sửa dòng này). Koc chỉ nhắn khi dòng đầu khớp `LOC: <ngày> NATURAL|REWRITTEN` + có `koc/BRIEF.md` + ≥1 mã `free` trong CODES.md + `KOC: on` + Chrome đã nối (không có Chrome → chỉ soạn tin vào `community/QUEUE.md` cho người thật gửi).
 - `koc/msgs/K-xxx.md`: nhật ký hội thoại, chỉ nội dung cần (ngày, ai nói, tóm tắt/nguyên văn điều đã thoả thuận); không lưu thông tin riêng ngoài thông tin công khai.
 
 ## `footage/` và `assets/music/`
 
-- `footage/INBOX/`: anh/nhân viên thả clip thật 20–40s (founder, nhân viên, quán/lớp thật). Video agent dùng xong không xoá file.
+- `footage/INBOX/`: anh/nhân viên thả clip thật 20–40s (founder, nhân viên, quán/lớp thật) kèm tên người quay + người trong hình đã đồng ý (ghi vào `footage/LOG.md` hoặc tên file, vd `quan-01_quay-Lan_dongy-chiHoa.mp4`). Video agent dùng xong không xoá file.
 - `footage/LOG.md`:
   ```
   | file | ngày nhận | ai quay | nội dung (1 dòng) | người trong hình đồng ý | đã dùng ở (V-xxx) |
   ```
-  Cột "đồng ý" chưa rõ → không dùng cảnh có mặt người đó.
+  Video agent ghi đúng các cột này (clip chưa có dòng → thêm dòng từ tên file/lời người thả; đã có → thêm `V-xxx (in–out)` vào cột cuối). Cột "người trong hình đồng ý" không rõ → **không dùng clip đó**.
 - `assets/music/LIBRARY.md` — ≥15 bài, file `<mood>-<nn>.mp3`, mood ∈ `upbeat | chill | drama | funny | emotional`:
   ```
   | file | mood | bpm ước | độ dài | link | giấy phép | ngày |
@@ -219,8 +241,8 @@ GIAI ĐOẠN: t0 | pre | launch | live
 THỊ TRƯỜNG: vn | global | both
 NƯỚC: vn          (mã ISO 2 chữ của nước chính: vn, us, kr, in…; ngôn ngữ và giờ đăng theo CHANNELS.md)
 NGÔN NGỮ: vi      (vi, en, ko, ja, hi…; mọi bài kênh chính viết bằng ngôn ngữ này)
-GIỌNG: gemini/<voice> · style "<chỉ dẫn diễn xuất>" | chưa chọn   (giọng thương hiệu, chọn sau voice-test)
-KOC: on | off      (koc chỉ liên hệ khi on, hoặc khi CLAUDE.md có `## Quyền tự làm (izi-company)`)
+GIỌNG: gemini/<voice> · style "<chỉ dẫn diễn xuất>" | mặc định <engine>/<voice> · style "<…>"   (nguồn duy nhất của giọng thương hiệu/người kể — ưu tiên hơn STRATEGY `## Giọng đọc` (chỉ là đề xuất ban đầu); `mặc định` = chưa chọn, tạm dùng giọng này tới khi anh chọn sau voice-test)
+KOC: on | off      (`off` luôn chặn nhắn, kể cả dưới công ty; `on` mà không có Chrome đã nối → koc chỉ soạn tin vào `community/QUEUE.md`)
 REVIEW_MODE: review-all | auto
 TUẦN: 3            (tuần thứ n của lịch)
 CHUYẾN: C3
@@ -254,7 +276,7 @@ Dự phòng: <chữ cái tự làm được>        (bắt buộc khi TAY)
 - 2026-12-01 10:02 mở C3, giao 5 agent
 ```
 
-Tín hiệu sub agent báo điều phối (một dòng trong báo cáo, điều phối đọc đúng tên): `NEED_BRIEF` (video thiếu `brief.md`), `NEED_LOC` (chưa có `loc.md`), `BUFFER` (đệm video `approved` chưa đăng của app, <2 → mở sản xuất), `KOC_LEADS` (KOC mới tìm được), `SPLIT` (app đủ điều kiện tách tài khoản — CHANNELS.md), `NEED_CODES` (hết mã Pro), `WANTS_FEE` (KOC đòi phí → gom `QUYẾT (G5)`).
+Tín hiệu sub agent báo điều phối (một dòng trong báo cáo, điều phối đọc đúng tên): `NEED_BRIEF` (video thiếu `brief.md`), `NEED_LOC` (chưa có `loc.md`/mục `## Loc`), `NEED_MUSIC: <mood>` (video/creative: LIBRARY thiếu bài hợp mood → điều phối giao creative bổ sung nhạc; vẫn không được → `Việc người thật` thả ≥5 bài nhạc có giấy phép vào `mkt/assets/music/` + ghi `LIBRARY.md`), `BUFFER` (đệm video `approved` chưa đăng của app, <2 → mở sản xuất), `KOC_LEADS` (KOC mới tìm được), `SPLIT` (app đủ điều kiện tách tài khoản — CHANNELS.md), `NEED_CODES` (hết mã Pro), `WANTS_FEE` (KOC đòi phí → gom `QUYẾT (G5)`).
 
 ## Nối với izi-scout và izi-team
 
@@ -284,6 +306,6 @@ Ba plugin chỉ nói chuyện với nhau bằng file. `mkt/` chỉ team marketin
 - Mọi con số về app (số người dùng, thời gian tiết kiệm, giá) phải có nguồn trong mục "Nguồn / dữ kiện đã kiểm"; không có nguồn → không viết (reviewer chặn).
 - Token/API key: chỉ ở `.env` gốc dự án (`POST_FOR_ME_API_KEY`, `ZALO_OA_ACCESS_TOKEN`…); `CHANNELS.md` ghi tên biến, không ghi giá trị. Hook `secret-guard` chặn ghi token vào `mkt/`.
 - Ảnh/video: chỉ quay màn hình/ảnh chụp app của mình, ảnh designer tự làm, footage trong `footage/INBOX/` (người trong hình đồng ý, ghi `footage/LOG.md`), hoặc Unsplash/Pexels/Pixabay có ghi nguồn trong `assets/SOURCES.md`. Không lấy ảnh/clip người thật khác, ảnh thương hiệu khác, ảnh từ Google Images, video của người khác (SWIPE chỉ ghi link + 1 khung tham chiếu).
-- Nhạc: chỉ thư viện có giấy phép thương mại (Pixabay Music, YouTube Audio Library, FMA CC-BY) ghi trong `assets/music/LIBRARY.md` + `SOURCES.md`, hoặc âm thanh Commercial Music Library của nền tảng chọn lúc đăng. Không nhúng nhạc trend có bản quyền.
+- Nhạc: chỉ thư viện có giấy phép thương mại (Pixabay Music, YouTube Audio Library, Free Music Archive CC-BY, Incompetech CC-BY — CC-BY phải ghi công) ghi trong `assets/music/LIBRARY.md` + `SOURCES.md`, hoặc âm thanh Commercial Music Library của nền tảng chọn lúc đăng. Không nhúng nhạc trend có bản quyền.
 - Nội dung do AI tạo: theo CHANNELS.md mục "Công bố AI, quảng cáo & nhạc" — mọi giọng TTS (`render.json` `tts.engine`, kể cả fpt/edge) → TikTok `is_ai_generated: yes`, YouTube `contains_synthetic_media: true`; chỉ giọng người thật + hình thật → `no`. Không badge trên hình.
 - Lưu trữ cuối tuần: `reviews/`, `research/<tuần>`, `WEEKLY_REPORT.md` bản tuần → `runs/<ngày>-tuan<n>/`; `posts/`, `videos/`, `swipe/`, `creative/`, `koc/`, `footage/LOG.md`, `POSTS.md`, `METRICS.md` giữ nguyên (lịch sử để analyst so sánh).
