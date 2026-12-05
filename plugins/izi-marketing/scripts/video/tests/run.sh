@@ -61,6 +61,34 @@ t "--dry-run có flags + duration_est hợp lý" py 'import json,sys
 j=json.loads(open("dry.txt").read().strip().splitlines()[-1]); assert j["dry_run"] and abs(j["duration_est"]-float(sys.argv[1]))<0.3, j
 assert j["max_shot_len"]<=2.05 and "no_music" not in j["flags"], j' "$EXP"
 
+echo "== giọng theo cảnh/vai (chuyện 2 nhân vật) — --dry-run, không mạng"
+cat > reel-2vai.json <<'EOF2'
+{"lang": "vi", "voice": {"engine": "auto", "style": "tự nhiên"},
+ "scenes": [
+  {"src": "screen.png", "say": "Sao hôm qua em về sớm vậy?", "text": "Chị chủ quán", "voice": {"role": "chi"}},
+  {"card": {"text": "Em chấm công rồi"}, "say": "Em chấm công rồi mà chị.", "voice": {"role": "em", "rate": 1.05}},
+  {"card": {"text": "Ai đúng?"}, "say": "Vậy ai đúng đây?", "voice": {"role": "chi"}}],
+ "hooks": [{"text": "Chị ơi nghe em nói", "say": "Chị ơi, nghe em nói đã."}]}
+EOF2
+py 'import json; r=json.load(open("reel-2vai.json")); r.pop("hooks")
+r["voices"]={"chi": {"gemini": "Kore", "chirp": "vi-VN-Chirp3-HD-Leda", "style": "hơi gắt"}, "em": {"gemini": "Charon"}}
+json.dump(r,open("reel-2vai-map.json","w"),ensure_ascii=False)'
+sv='import json,sys; j=json.loads(open(sys.argv[1]).read().strip().splitlines()[-1]); want=json.loads(sys.argv[2])
+assert j["engine"]==want.pop("engine") and j["roles"]==want and len(set(j["roles"].values()))==len(want), j
+assert [x["voice"] for x in j["scene_voices"]]==[want["chi"], want["em"], want["chi"]], j["scene_voices"]'
+GEMINI_API_KEY=test-gemini-key python3 "$V/make-reel.py" reel-2vai.json d2/out.mp4 --dry-run >d2a.txt 2>"$T/last.log"
+t "--dry-run 2 vai không map: gemini → chi=Aoede (mặc định), em=Puck (xen kẽ nam), in giọng từng cảnh" bash -c 'python3 -c "$0" d2a.txt "{\"engine\":\"gemini\",\"chi\":\"Aoede\",\"em\":\"Puck\"}" && grep -q "giọng \[em\]: gemini/Puck .*rate 1.05" d2a.txt' "$sv"
+GEMINI_API_KEY=test-gemini-key python3 "$V/make-reel.py" reel-2vai-map.json d2/out.mp4 --dry-run >d2b.txt 2>"$T/last.log"
+t "--dry-run 2 vai có reel.voices: gemini → Kore/Charon, style của vai" bash -c 'python3 -c "$0" d2b.txt "{\"engine\":\"gemini\",\"chi\":\"Kore\",\"em\":\"Charon\"}" && grep -q "giọng \[chi\]: gemini/Kore · style «hơi gắt»" d2b.txt' "$sv"
+IZI_TTS_DISABLE=edge,gemini FPT_TTS_API_KEY=test-fpt-key python3 "$V/make-reel.py" reel-2vai-map.json d2/out.mp4 --dry-run >d2c.txt 2>"$T/last.log"
+t "--dry-run lùi sang fpt, map thiếu fpt → giọng mặc định xen kẽ nữ/nam (banmai/leminh)" python3 -c "$sv" d2c.txt '{"engine":"fpt","chi":"banmai","em":"leminh"}'
+python3 "$V/make-reel.py" reel.json d0/out.mp4 --dry-run >d0.txt 2>"$T/last.log"
+t "tương thích ngược --dry-run: reel không voice theo cảnh → một vai narrator" py 'import json; j=json.loads(open("d0.txt").read().strip().splitlines()[-1])
+assert list(j["roles"])==["narrator"] and {x["role"] for x in j["scene_voices"]}=={"narrator"} and len(j["scene_voices"])==3, j'
+py 'import json; r=json.load(open("reel.json")); r["scenes"][1]["voice"]=["sai"]; json.dump(r,open("reel-badvoice.json","w"),ensure_ascii=False)'
+python3 "$V/make-reel.py" reel-badvoice.json bv/out.mp4 --dry-run >"$T/last.log" 2>&1; rc=$?
+[ $rc -eq 2 ] && grep -q "cảnh 2: 'voice'" "$T/last.log" && ok "scene.voice sai kiểu → exit 2" || bad "scene.voice sai kiểu → exit 2 (rc=$rc)"
+
 echo "== make-reel --no-tts --hook-variants (4 cảnh + nhạc)"
 t0=$(date +%s)
 t "make-reel chạy xong (exit 0)" python3 "$V/make-reel.py" reel.json o/out.mp4 --no-tts --hook-variants
@@ -153,7 +181,17 @@ rm -rf "$IZI_CACHE_DIR/tts"
 t "make-reel với giọng thật (gemini giả lập): tts.engine=gemini, có âm lượng, không cờ edge" bash -c '
 GEMINI_API_KEY=test-gemini-key python3 "$0/make-reel.py" reel.json g/out.mp4 >/dev/null && python3 -c "
 import json; r=json.load(open(\"g/render.json\")); assert r[\"tts\"][\"engine\"]==\"gemini\" and r[\"tts\"][\"voices\"]==[\"Aoede\"], r[\"tts\"]
+assert r[\"tts\"][\"roles\"]=={\"narrator\": \"Aoede\"}, r[\"tts\"]
 assert r[\"loudness_in_lufs\"] is not None and \"edge_tts_fallback\" not in r[\"flags\"], r"' "$V"
+GEMINI_API_KEY=test-gemini-key python3 "$V/make-reel.py" reel-2vai.json v2/out.mp4 --hook-variants >/dev/null 2>v2.err
+t "2 vai (gemini giả lập) → render.json tts.roles chi=Aoede, em=Puck, voices 2 giọng khác" py 'import json; r=json.load(open("v2/render.json"))["tts"]
+assert r["engine"]=="gemini" and r["roles"]=={"chi": "Aoede", "em": "Puck"} and r["voices"]==["Aoede", "Puck"], r'
+t "biến thể hook giữ giọng của vai cảnh 1 (chi=Aoede)" bash -c '[ "$(grep -c "giọng cảnh 1 \[chi\]: gemini/Aoede" v2.err)" = 2 ] && ! grep -q "giọng cảnh 1 \[chi\]: gemini/Puck" v2.err && [ -s v2/out-h2.mp4 ]'
+GEMINI_API_KEY=test-gemini-key IZI_GEMINI_BASE=http://127.0.0.1:9 GOOGLE_TTS_API_KEY=test-chirp-key \
+  python3 "$V/make-reel.py" reel-2vai-map.json v3/out.mp4 >/dev/null 2>"$T/last.log"
+t "gemini lỗi → làm lại MỌI cảnh bằng chirp; giọng theo vai ánh xạ lại (map chirp → Leda, thiếu map → Puck nam)" py 'import json; r=json.load(open("v3/render.json"))
+assert r["tts"]["engine"]=="chirp" and r["tts_detail"]["tried"]==["gemini","chirp"], r["tts"]
+assert r["tts"]["roles"]=={"chi": "vi-VN-Chirp3-HD-Leda", "em": "vi-VN-Chirp3-HD-Puck"} and len(r["tts"]["voices"])==2, r["tts"]'
 PEXELS_API_KEY=test-pexels-key python3 "$V/broll.py" search --q "coffee" --n 5 --out assets/broll/ >b1.json 2>"$T/last.log"
 t "pexels: lọc min-dur/hướng, chọn file 1080×1920, ghi SOURCES.md" py 'import json,io,os; j=json.loads(open("b1.json").read())
 d=j["downloaded"]; assert [x["file"] for x in d]==["pexels-1001.mp4"] and (d[0]["w"],d[0]["h"])==(1080,1920), j

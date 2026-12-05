@@ -5,7 +5,7 @@ nhạc có ducking + loudnorm. Chỉ cần ffmpeg (không cần drawtext) + Pill
 Dùng:  python3 mkt/bin/video/make-reel.py reel.json out.mp4 [--dry-run] [--no-tts] [--hook-variants]
 → out.mp4, out.srt, out.txt (lời đọc), contact.png (1 khung/giây, lưới 6 cột rộng 1620px), render.json (siêu dữ liệu)
   --hook-variants: thêm out-h2.mp4, out-h3.mp4… (mỗi phần tử hooks[i] → out-h<i+2>.mp4, chỉ thay chữ + lời cảnh 1)
-  --dry-run: không gọi TTS, không render — in kế hoạch cắt + thời lượng ước tính + flags dự kiến
+  --dry-run: không gọi TTS, không render — in kế hoạch cắt + thời lượng ước tính + flags dự kiến + vai/giọng từng cảnh
   --no-tts: audio im lặng theo ước lượng 14 ký tự/giây (ko/ja 8) — để test
 
 reel.json (đường dẫn tương đối tính từ thư mục hiện tại, không thấy thì từ thư mục chứa reel.json):
@@ -27,6 +27,28 @@ reel.json (đường dẫn tương đối tính từ thư mục hiện tại, kh
     {"text": "Chủ quán ơi, coi cái này", "say": "Chủ quán ơi, coi cái này."}
   ]
 }
+Chuyện 2 nhân vật (khuôn V1 tin nhắn, V10 series) — giọng theo vai, engine vẫn chung cả reel:
+{
+  "lang": "vi",
+  "voice": {"engine": "auto", "style": "kể chuyện tự nhiên"},
+  "voices": {
+    "chi": {"gemini": "Kore",   "chirp": "vi-VN-Chirp3-HD-Kore",   "fpt": "banmai", "edge": "vi-VN-HoaiMyNeural", "style": "chủ quán, hơi gắt"},
+    "em":  {"gemini": "Charon", "chirp": "vi-VN-Chirp3-HD-Charon", "fpt": "leminh", "edge": "vi-VN-NamMinhNeural"}
+  },
+  "scenes": [
+    {"src": "mkt/footage/chat-01.mp4", "say": "Sao hôm qua em về sớm?", "voice": {"role": "chi"}},
+    {"src": "mkt/footage/chat-02.mp4", "say": "Em chấm công rồi mà chị.", "voice": {"role": "em", "rate": 1.05}},
+    {"card": {"text": "Ai đúng?"}, "dur": 1.2, "say": "Ai đúng đây?"}
+  ]
+}
+- scene.voice = {"role": "<vai>", "voice": "<tên giọng>", "style": "<chỉ dẫn>", "rate": 1.0} (mọi khoá tuỳ chọn; chuỗi "<vai>" =
+  {"role": "<vai>"}) ghi đè voice/style/rate của reel cho cảnh đó. Có role/voice → vai riêng (không thừa reel.voice.voice);
+  chỉ style/rate → vẫn vai của reel ("narrator", hoặc reel.voice.role). Cảnh không có voice → vai của reel, chạy y như cũ.
+- reel.voices (tuỳ chọn) = {"<vai>": {"gemini"|"chirp"|"fpt"|"elevenlabs"|"edge": "<giọng>", "voice": "<tên chung>", "style", "rate"}}.
+  Ưu tiên mỗi cảnh, theo engine đang dùng: scene.voice.voice nếu hợp engine → voices[vai][engine] → tên giọng hợp engine đầu tiên
+  của vai → tự chọn: vai đầu = giọng mặc định của engine, vai sau = giới tính ngược vai liền trước, chưa vai nào dùng.
+- Engine chung cả reel: engine lỗi ở cảnh nào thì làm lại MỌI cảnh bằng engine kế; giọng các vai ánh xạ lại cho engine mới
+  theo luật trên (thiếu map vẫn xen kẽ nam/nữ để 2 vai khác giọng). --dry-run in vai + giọng từng cảnh.
 Trường thêm (tuỳ chọn): scene.keep_audio=true (giữ âm gốc của clip, khuôn V8; "say" khi đó chỉ làm phụ đề, không đọc TTS) ·
 scene.fit "auto" (mặc định: lệch tỉ lệ >15% → blur, còn lại cover) · scene.zoom "in|out|pan|none" ·
 card.color / card.size · music.start (giây bắt đầu trong bài) · captions.mode "words|line|none" · captions.whisper=false (tắt whisper).
@@ -39,8 +61,8 @@ Hành vi chính:
   mốc thời gian theo whisper (faster-whisper / mlx-whisper nếu cài), không thì chia theo số ký tự. "text" của cảnh = tiêu đề trên cùng.
 - Âm thanh: lời đọc đặt đúng đầu cảnh; nhạc lặp đủ dài, volume_db, duck → sidechaincompress theo giọng; loudnorm 2 lượt I=-14 TP=-1.5.
 - render.json: duration, scenes[{src_type,dur,shots}], max_shot_len, static_ratio (thời lượng cảnh ảnh / tổng; card tính riêng ở
-  card_ratio), card_ratio, tts{engine,voices,fallback}, music{file|null}, captions_mode, flags ⊂ {edge_tts_fallback, no_music,
-  static_ratio>0.3, card_ratio>0.25, shot>2.5s, no_real_footage, over_45s}.
+  card_ratio), card_ratio, tts{engine, voices [giọng thực dùng, theo thứ tự vai], roles {vai: giọng}, fallback}, music{file|null},
+  captions_mode, flags ⊂ {edge_tts_fallback, no_music, static_ratio>0.3, card_ratio>0.25, shot>2.5s, no_real_footage, over_45s}.
 - Kiểm cuối: đúng size (mặc định 1080×1920), H.264 yuv420p, AAC 48kHz, ≤60s; sai → exit 4.
 Exit: 0 ok · 1 lỗi dựng/TTS · 2 reel.json sai / thiếu file nguồn · 4 kiểm cuối không đạt.
 Env: REEL_KEEP_TMP=1 giữ thư mục tạm · REEL_JOBS=n số ffmpeg chạy song song · IZI_FONTS_DIR thêm thư mục font.
@@ -648,30 +670,112 @@ def final_check(path, W, H):
 
 
 # ---------------- TTS ----------------
+def _tts():
+    sys.dont_write_bytecode = True
+    if HERE not in sys.path: sys.path.insert(0, HERE)
+    import tts as TTS
+    return TTS
+
+def check_voice_cfg(reel):
+    """Kiểm reel.voice / reel.voices / scene.voice (sai → exit 2)."""
+    rv = reel.get("voice")
+    if rv is not None and not isinstance(rv, dict): raise ReelError("'voice' phải là object", 2)
+    vs = reel.get("voices")
+    if vs is not None and not (isinstance(vs, dict) and all(isinstance(x, dict) for x in vs.values())):
+        raise ReelError('\'voices\' phải dạng {"<vai>": {"gemini": "...", "edge": "...", "style": "...", "rate": 1.0}}', 2)
+    for i, s in enumerate(reel.get("scenes") or []):
+        v = s.get("voice")
+        if v is None or isinstance(v, str): continue
+        if not isinstance(v, dict):
+            raise ReelError(f'cảnh {i + 1}: \'voice\' phải dạng {{"role": "...", "voice": "...", "style": "...", "rate": 1.0}}', 2)
+        try: float(v.get("rate") or 1.0)
+        except (TypeError, ValueError): raise ReelError(f"cảnh {i + 1}: voice.rate phải là số", 2)
+
+def scene_voice_req(reel, raw):
+    """Yêu cầu giọng của một cảnh (chưa theo engine) → {role, name, style, rate}.
+    scene.voice có "role"/"voice" → vai riêng, KHÔNG thừa tên giọng của reel; chỉ có style/rate → vẫn là vai của reel."""
+    rv = reel.get("voice") or {}; sv = raw.get("voice") if isinstance(raw, dict) else None
+    if isinstance(sv, str): sv = {"role": sv}
+    sv = sv or {}
+    if sv.get("role") or sv.get("voice"):
+        role, name = str(sv.get("role") or sv.get("voice")), str(sv.get("voice") or "")
+    else:
+        role, name = str(rv.get("role") or "narrator"), str(rv.get("voice") or "")
+    ent = (reel.get("voices") or {}).get(role) or {}
+    style = sv["style"] if "style" in sv else ent["style"] if "style" in ent else rv.get("style", "")
+    rate = float(sv.get("rate") or ent.get("rate") or rv.get("rate") or 1.0)
+    return {"role": role, "name": name, "style": style or "", "rate": rate}
+
+def voice_plan(scenes, reel, lang, engine, TTS):
+    """Ánh xạ giọng theo vai cho MỘT engine → ({i: {role, voice, style, rate}}, {vai: giọng}).
+    Mỗi cảnh: scene.voice.voice hợp engine → giọng của vai. Giọng của vai: reel.voices[vai][engine] (hoặc ["voice"] nếu hợp)
+    → tên giọng đầu tiên hợp engine trong các cảnh của vai → tự chọn: vai đầu = giọng mặc định của engine, vai sau = giới tính
+    ngược vai liền trước, chưa vai nào dùng (2 vai luôn khác giọng)."""
+    reqs = {sc["i"]: scene_voice_req(reel, sc["raw"]) for sc in scenes}
+    order = []
+    for sc in scenes:
+        if reqs[sc["i"]]["role"] not in order: order.append(reqs[sc["i"]]["role"])
+    vmap = reel.get("voices") or {}
+    def explicit(role):
+        ent = vmap.get(role) or {}
+        v = ent.get(engine) or TTS.voice_match(engine, lang, str(ent.get("voice") or ""))
+        if v: return str(v)
+        for sc in scenes:
+            r = reqs[sc["i"]]
+            m = TTS.voice_match(engine, lang, r["name"]) if r["role"] == role else None
+            if m: return m
+        return None
+    role_v = {ro: explicit(ro) for ro in order}
+    used = {v for v in role_v.values() if v}
+    pool = TTS.voice_pool(engine, lang); default = TTS.voice_for(engine, lang, "")
+    prev = None
+    for k, ro in enumerate(order):
+        if not role_v[ro]:
+            if k == 0: want = TTS.gender_of(engine, default)
+            else: want = {"f": "m", "m": "f"}.get(TTS.gender_of(engine, prev))
+            if k == 0 and default not in used: pick = default
+            else:
+                pick = next((v for v in pool if v not in used and (want is None or TTS.gender_of(engine, v) == want)), None) or \
+                       next((v for v in pool if v not in used), None) or default
+            role_v[ro] = pick; used.add(pick)
+        prev = role_v[ro]
+    out = {}
+    for sc in scenes:
+        r = reqs[sc["i"]]
+        out[sc["i"]] = {"role": r["role"], "voice": TTS.voice_match(engine, lang, r["name"]) or role_v[r["role"]],
+                        "style": r["style"], "rate": r["rate"]}
+    return out, role_v
+
 def run_tts(scenes, reel, lang, work, no_tts, tag=""):
-    """Một giọng cho cả reel: thử engine theo thứ tự, engine nào đọc được MỌI cảnh thì dùng (không trộn giọng)."""
+    """Engine chung cả reel: thử engine theo thứ tự, engine nào đọc được MỌI cảnh thì dùng (không trộn engine).
+    Giọng theo cảnh/vai (scene.voice, reel.voices) được ánh xạ lại cho engine đang thử (voice_plan)."""
     need = [sc for sc in scenes if sc["say"] and not sc["keep_audio"]]
     vc = reel.get("voice") or {}
     if no_tts or not need:
         for sc in need:
             sc["voice_dur"] = est_voice(sc["say"], lang); sc["voice_wav"] = os.path.join(work, f"v{sc['i']}{tag}.wav"); sc["silent"] = True
             silent_wav(sc["voice_wav"], sc["voice_dur"])
-        return {"engine": "none" if no_tts else None, "voices": [], "fallback": False, "tried": []}
-    sys.dont_write_bytecode = True; sys.path.insert(0, HERE)
-    import tts as TTS
+        return {"engine": "none" if no_tts else None, "voices": [], "roles": {}, "fallback": False, "tried": []}
+    TTS = _tts()
+    # Vai xếp theo mọi cảnh có lời của reel (không chỉ cảnh đang đọc) → biến thể hook giữ đúng giọng từng vai.
+    mine = {sc["i"]: sc for sc in need}
+    allsc = sorted([mine.pop(sc["i"], sc) for sc in reel.get("_speak_scenes", [])] + list(mine.values()), key=lambda s: s["i"])
     req = vc.get("engine") or "auto"; locked = reel.get("_tts_locked")
     engines = [locked] if locked else TTS.plan(lang, req)
     tried, errors = [], {}
     for e in engines:
-        tried.append(e); used = set()
+        tried.append(e); used = []
+        vp, role_v = voice_plan(allsc, reel, lang, e, TTS)
         try:
             for sc in need:
-                p = os.path.join(work, f"v{sc['i']}{tag}.wav")
-                r = TTS.synth_one(e, sc["say"], lang, p, vc.get("voice", ""), vc.get("style", ""), float(vc.get("rate") or 1.0))
-                sc["voice_wav"], sc["voice_dur"], sc["silent"] = p, r["duration"], False; used.add(r["voice"])
-                log(f"giọng cảnh {sc['i'] + 1}: {e}/{r['voice']} {r['duration']:.2f}s{' (cache)' if r.get('cached') else ''}")
+                p = os.path.join(work, f"v{sc['i']}{tag}.wav"); a = vp[sc["i"]]
+                r = TTS.synth_one(e, sc["say"], lang, p, a["voice"], a["style"], a["rate"])
+                sc["voice_wav"], sc["voice_dur"], sc["silent"] = p, r["duration"], False
+                if r["voice"] not in used: used.append(r["voice"])
+                log(f"giọng cảnh {sc['i'] + 1} [{a['role']}]: {e}/{r['voice']} {r['duration']:.2f}s{' (cache)' if r.get('cached') else ''}")
             reel["_tts_locked"] = e
-            return {"engine": e, "voices": sorted(used), "fallback": e == "edge", "tried": tried, "errors": errors}
+            roles = {ro: v for ro, v in role_v.items() if any(vp[sc["i"]]["role"] == ro for sc in need)}
+            return {"engine": e, "voices": used, "roles": roles, "fallback": e == "edge", "tried": tried, "errors": errors}
         except TTS.TTSError as ex:
             errors[e] = str(ex); log(f"tts {e} lỗi: {ex} — thử engine kế")
     raise ReelError("không tạo được giọng đọc (" + "; ".join(f"{k}: {v}" for k, v in errors.items()) +
@@ -709,7 +813,8 @@ def stats(scenes, fps, tts_info, music, cap, max_shot):
                         "src": os.path.relpath(sc["src"]) if sc.get("src") else None} for sc in scenes],
             "max_shot_len": round(msl, 3), "static_ratio": round(by["image"] / T, 3) if T else 0.0,
             "card_ratio": round(by["card"] / T, 3) if T else 0.0,
-            "tts": {"engine": tts_info.get("engine"), "voices": tts_info.get("voices", []), "fallback": bool(tts_info.get("fallback"))},
+            "tts": {"engine": tts_info.get("engine"), "voices": tts_info.get("voices", []), "roles": tts_info.get("roles", {}),
+                    "fallback": bool(tts_info.get("fallback"))},
             "music": {"file": music.get("file_rel") if music else None}, "captions_mode": cap.get("mode", "words"), "flags": flags}
 
 def main():
@@ -741,7 +846,9 @@ def run(a):
         mp = resolve_path(mcfg["file"], reel_dir)
         if os.path.exists(mp): music = dict(mcfg, path=mp, file_rel=mcfg["file"])
         else: log(f"cảnh báo: không thấy nhạc {mcfg['file']} — dựng không nhạc (cờ no_music)")
+    check_voice_cfg(reel)
     scenes = load_scenes(reel, reel_dir, W, H)
+    reel["_speak_scenes"] = [sc for sc in scenes if sc["say"] and not sc["keep_audio"]]
 
     if a.dry_run:
         for sc in scenes:
@@ -749,17 +856,31 @@ def run(a):
             plan_scene(sc, fps, max_shot)
         vc = reel.get("voice") or {}
         eng = "none" if a.no_tts else (vc.get("engine") or "auto")
-        if eng == "auto" and not a.no_tts:
-            sys.dont_write_bytecode = True; sys.path.insert(0, HERE); import tts as TTS
+        TTS = _tts()
+        if eng == "auto":
             pl = TTS.plan(lang, "auto"); eng = pl[0] if pl else "none"
+        sp = reel["_speak_scenes"]
+        if eng in TTS.ENGINES and sp:
+            vp, role_v = voice_plan(sp, reel, lang, eng, TTS)
+        else:   # không đọc TTS → chỉ in vai + giọng yêu cầu
+            vp = {}
+            for sc in sp:
+                x = scene_voice_req(reel, sc["raw"]); vp[sc["i"]] = dict(x, voice=x["name"] or "(mặc định)")
+            role_v = {}
+            for x in vp.values(): role_v.setdefault(x["role"], x["voice"])
         st = stats(scenes, fps, {"engine": eng, "fallback": eng == "edge"}, music, cap, max_shot)
-        print(f"KẾ HOẠCH {a.out} — {lang} {W}×{H}@{fps} · max_shot {max_shot}s · giọng dự kiến: {eng}")
+        print(f"KẾ HOẠCH {a.out} — {lang} {W}×{H}@{fps} · max_shot {max_shot}s · giọng dự kiến: {eng}"
+              + (" · vai: " + ", ".join(f"{ro}={v}" for ro, v in role_v.items()) if role_v else ""))
         t = 0.0
         for sc in scenes:
             src = os.path.basename(sc["src"]) if sc.get("src") else "card: " + sc["card"].get("text", "")[:30]
             shots = ", ".join(f"{s['frames'] / fps:.2f}" for s in sc["shots"])
             print(f"#{sc['i'] + 1:<2} {t:5.2f}s  {sc['type']:<5} {sc['dur']:5.2f}s  {len(sc['shots'])} cú [{shots}]  {src}")
             if sc["say"]: print(f"      lời ({est_voice(sc['say'], lang):.1f}s ước): {sc['say']}")
+            if sc["i"] in vp:
+                x = vp[sc["i"]]
+                print(f"      giọng [{x['role']}]: {eng}/{x['voice']}" + (f" · style «{x['style']}»" if x["style"] else "")
+                      + (f" · rate {x['rate']:g}" if abs(x["rate"] - 1.0) > 1e-6 else ""))
             if sc["text"]: print(f"      chữ: {sc['text']}")
             t += sc["dur"]
         if a.hook_variants:
@@ -767,6 +888,8 @@ def run(a):
                 print(f"biến thể out-h{i + 2}: chữ «{h.get('text', '')}» · lời «{h.get('say', '')}» ({est_voice(h.get('say', ''), lang):.1f}s ước)")
         print(json.dumps({"dry_run": True, "duration_est": st["duration"], "max_shot_len": st["max_shot_len"],
                           "static_ratio": st["static_ratio"], "card_ratio": st["card_ratio"], "flags": st["flags"],
+                          "engine": eng, "roles": role_v,
+                          "scene_voices": [{"scene": i + 1, "role": x["role"], "voice": x["voice"]} for i, x in sorted(vp.items())],
                           "scenes": st["scenes"]}, ensure_ascii=False))
         return 0
 
