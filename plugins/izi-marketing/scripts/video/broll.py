@@ -27,7 +27,7 @@ LICENSE = {"pexels": "Pexels License", "pixabay": "Pixabay Content License"}
 
 
 def get_key(name):
-    sys.path.insert(0, HERE)
+    sys.dont_write_bytecode = True; sys.path.insert(0, HERE)
     try:
         import tts  # dùng chung cách đọc env/.env
         return tts.get_key(name)

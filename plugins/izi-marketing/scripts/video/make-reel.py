@@ -173,7 +173,7 @@ def font_supports(fref, text):
     return True
 
 def pick_font(want, lang, texts, reel_dir):
-    dirs = _font_dirs(reel_dir); sample = "".join(texts) or "Aa"
+    dirs = _font_dirs(reel_dir); sample = EMOJI.sub("", "".join(texts)) or "Aa"
     cands = []
     for n in [want] + LANG_FONTS.get(lang, []):
         r = _resolve_font_name(n, dirs)
@@ -197,10 +197,12 @@ def hex_rgba(c, alpha=255):
     try: return (int(c[0:2], 16), int(c[2:4], 16), int(c[4:6], 16), alpha)
     except ValueError: return (255, 255, 255, alpha)
 
+EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200D]")
+
 def tokens_of(text, lang):
-    text = unicodedata.normalize("NFC", text or "").strip()
+    text = EMOJI.sub("", unicodedata.normalize("NFC", text or "")).strip()   # emoji không có trong font chữ → bỏ (khỏi ô vuông)
     if lang in ("ja", "zh"):
-        return list(text.replace(" ", "")), ""
+        return list(re.sub(r"\s+", " ", text)), ""   # ja: mỗi ký tự là một token, giữ khoảng trắng gốc
     return text.split(), " "
 
 def wrap_tokens(tokens, sep, font, max_w):
@@ -511,7 +513,7 @@ def prepare_scene_assets(sc, reel, lang, cap, fonts, W, H, fps, work, tag=""):
     words = None
     if groups and sc.get("voice_wav") and cap.get("whisper", True) is not False and not sc.get("silent"):
         words = whisper_words(sc["voice_wav"], lang)
-    vd = sc.get("voice_dur") or est_voice(sc["say"], lang)
+    vd = sc["dur"] if sc["keep_audio"] else (sc.get("voice_dur") or est_voice(sc["say"], lang))
     times = group_times(groups, sep, min(vd, sc["dur"]), sc["dur"], words)
     pos = cap.get("pos", "center")
     if sc["type"] == "card" and pos == "center": pos = "bottom"   # không đè chữ của card
@@ -655,7 +657,7 @@ def run_tts(scenes, reel, lang, work, no_tts, tag=""):
             sc["voice_dur"] = est_voice(sc["say"], lang); sc["voice_wav"] = os.path.join(work, f"v{sc['i']}{tag}.wav"); sc["silent"] = True
             silent_wav(sc["voice_wav"], sc["voice_dur"])
         return {"engine": "none" if no_tts else None, "voices": [], "fallback": False, "tried": []}
-    sys.path.insert(0, HERE)
+    sys.dont_write_bytecode = True; sys.path.insert(0, HERE)
     import tts as TTS
     req = vc.get("engine") or "auto"; locked = reel.get("_tts_locked")
     engines = [locked] if locked else TTS.plan(lang, req)
@@ -748,7 +750,7 @@ def run(a):
         vc = reel.get("voice") or {}
         eng = "none" if a.no_tts else (vc.get("engine") or "auto")
         if eng == "auto" and not a.no_tts:
-            sys.path.insert(0, HERE); import tts as TTS
+            sys.dont_write_bytecode = True; sys.path.insert(0, HERE); import tts as TTS
             pl = TTS.plan(lang, "auto"); eng = pl[0] if pl else "none"
         st = stats(scenes, fps, {"engine": eng, "fallback": eng == "edge"}, music, cap, max_shot)
         print(f"KẾ HOẠCH {a.out} — {lang} {W}×{H}@{fps} · max_shot {max_shot}s · giọng dự kiến: {eng}")

@@ -13,7 +13,7 @@ trap cleanup EXIT
 # Cách ly: không khoá thật, cache riêng, chạy trong thư mục tạm (không đọc .env của dự án), edge tắt trừ mục mạng.
 for k in GEMINI_API_KEY GOOGLE_TTS_API_KEY FPT_TTS_API_KEY ELEVENLABS_API_KEY PEXELS_API_KEY PIXABAY_API_KEY GEMINI_TTS_MODEL \
          ELEVENLABS_MODEL ELEVENLABS_VOICE_ID IZI_GEMINI_BASE IZI_CHIRP_BASE IZI_FPT_BASE IZI_ELEVEN_BASE IZI_PEXELS_BASE IZI_PIXABAY_BASE IZI_FONTS_DIR; do unset "$k"; done
-export IZI_CACHE_DIR="$T/cache" IZI_TTS_DISABLE=edge
+export IZI_CACHE_DIR="$T/cache" IZI_TTS_DISABLE=edge PYTHONPYCACHEPREFIX="$T/pycache"   # không để __pycache__ trong thư mục script
 cd "$T" || exit 1
 pass=0; fail=0; skip=0; n=0
 ok()   { pass=$((pass+1)); n=$((n+1)); echo "PASS $n. $1"; }
