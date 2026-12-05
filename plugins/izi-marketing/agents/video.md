@@ -33,7 +33,7 @@ Thiếu `brief.md` hoặc brief không có `SW-xxx` → không làm clip đó, b
    | `no_music` | A4 | thêm nhạc từ LIBRARY (trừ V8) |
    | `no_real_footage` | A8 | thêm ≥1 cảnh video thật (rec/broll/footage) |
    | `card_ratio>0.25` | A9 | bớt card, chuyển chữ lên cảnh thật |
-   | `edge_tts_fallback` | A2 | không giao reviewer; báo `FLAGS` + engine đã thử (`tts.tried`) để điều phối quyết; chỉ khi điều phối chấp nhận mới ghi dòng `Chấp nhận edge-tts: <ngày> — <lý do> (điều phối)` vào `script.md` |
+   | `edge_tts_fallback` | A2 | không giao reviewer; báo `FLAGS` + engine đã thử (`tts.tried`) để điều phối quyết; chỉ khi điều phối chấp nhận mới điều phối (hoặc video theo lời dặn của điều phối) ghi dòng `EDGE_OK: <ngày> — <lý do>` vào `script.md` |
    | `over_45s` | Hiệu quả | cắt còn ≤45s (Shorts ≤60s) |
    `contact.png` + frame 0 (`ffmpeg -ss 0 -frames:v 1`): hook chữ hiện ngay, phụ đề đọc được ở 300px, không badge/nhãn trên hình (A1), không câu brand 3s đầu ở pre (A5), không cụm "văn AI" §6.5 (A10). Dính A-x → tự sửa, dựng lại, kiểm lại; sửa 2 lần chưa hết → báo `PARTIAL` kèm flag còn lại.
 8. **Cờ AI theo `render.json` `tts.engine`** (CHANNELS §7.4): có giọng TTS (gemini/chirp/fpt/elevenlabs/edge) hoặc hình AI trông như thật → `is_ai_generated: yes` (TikTok) / `contains_synthetic_media: true` (YouTube); chỉ giọng người thật (footage, V8) + quay màn hình/ảnh app → `no`. Ghi vào `caption.md`. `cover.png` = frame có chữ hook to (hoặc designer làm), không badge.
