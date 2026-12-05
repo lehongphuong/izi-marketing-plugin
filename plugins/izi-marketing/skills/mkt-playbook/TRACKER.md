@@ -26,6 +26,22 @@ mkt/
   runs/<ngày>-tuan<n>/  lưu trữ tuần đã xong (reviews, report, research)
 ```
 
+## `mkt/CHANNELS.md` — bảng "Bộ kênh"
+
+Cột bắt buộc: `Vai | Kênh | … | Đăng qua | Trạng thái | Kiểm lúc`. Ô **Trạng thái mở đầu bằng đúng một từ khoá** dưới đây (Trụ sở izi-company và điều phối đọc từ khoá này; ghi chú để sau dấu ` — `):
+
+| Từ khoá | Nghĩa | Ai đăng |
+|---|---|---|
+| `đã nối (<id>)` | tài khoản `connected` trong Post for Me | publisher qua Post for Me |
+| `đăng qua Chrome` | kênh của mình không có API, đã đăng nhập trong profile Chrome công ty | publisher qua Chrome |
+| `người đăng` | nhóm/diễn đàn của người khác (`community/QUEUE.md`) | người thật |
+| `console` | App Store Connect / Play Console (ASO) | aso soạn, release/ops/người thật nộp |
+| `chờ tài khoản` · `chờ kênh` · `chờ nối` | chưa có tài khoản/kênh, hoặc có mà chưa nối | — (publisher kiểm lại mỗi lượt và tick) |
+| `chờ duyệt chi` | cần tiền (G5) | — |
+| `bỏ` | không dùng nữa (chỉ khi quyết định bỏ hẳn, không dùng cho "tạm chờ tài khoản") | — |
+
+Ví dụ: `chờ tài khoản — Naver cần xác minh SĐT KR (H-016 mục 3); kho 3 bài`. Không ghi trạng thái build/review của app vào ô này (`1.0(2) WAITING_FOR_REVIEW` → ghi `console — 1.0(2) WAITING_FOR_REVIEW`). `Kiểm lúc` = lần publisher kiểm gần nhất (`YYYY-MM-DD HH:MM`). Publisher ghi kết quả `pfm.sh accounts` vào `mkt/evidence/accounts-<ngày>.json` mỗi lượt; Trụ sở coi kênh Post for Me có tài khoản `connected` trong file đó là đã nối dù chữ chưa sửa.
+
 ## ID và trạng thái
 
 - Bài chữ: `P-001` …; video: `V-001` …; ảnh/asset: `A-001`; bài cộng đồng (người thật đăng): `C-001`. Cấp ID = số lớn nhất trong `POSTS.md` + 1 (grep trước khi cấp).
