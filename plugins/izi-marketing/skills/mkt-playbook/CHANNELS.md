@@ -8,7 +8,7 @@ Bộ kênh theo thị trường. **Một tài khoản = một nước = một ng
 
 | Kênh | Thị trường | Vai trò | Nhịp gợi ý | Định dạng thắng | Giới hạn kỹ thuật | Đăng qua |
 |---|---|---|---|---|---|---|
-| Facebook Page | vn | kênh chính VN, gom nhóm; kênh phụ cho video ngày (biến thể hook) | 5–7 bài/tuần (2 video, 2 ảnh, 1 bài chữ dài, 1 thăm dò/câu hỏi) | Reels khuôn V1–V10 (biến thể `out-h2`/`out-h3`), bài ảnh có text lớn, bài kể chuyện | 63.206 ký tự; Reels ≤90s dọc; link ở bình luận đầu để không bị giảm reach | Post for Me (`facebook`) |
+| Facebook Page | vn | kênh chính VN, gom nhóm; kênh phụ cho video ngày (biến thể hook) | video hằng ngày như kênh phụ (biến thể `out-h2`, mục Nhịp video) + mỗi tuần 2 bài ảnh, 1 bài chữ dài, 1 thăm dò/câu hỏi | Reels khuôn V1–V10 (biến thể `out-h2`/`out-h3`), bài ảnh có text lớn, bài kể chuyện | 63.206 ký tự; Reels ≤90s dọc; link ở bình luận đầu để không bị giảm reach | Post for Me (`facebook`) |
 | Facebook Group (của mình) | vn | nhóm dùng thử/người quan tâm | 1 bài/ngày + trả lời mọi bình luận trong 2 giờ | câu hỏi, khảo sát, hậu trường, mời test | API không đăng vào group của người khác; group của mình đăng tay hoặc qua Chrome | người thật / engager qua Chrome |
 | Facebook Group (người khác) | vn | cộng đồng ngách | ≤2 bài/tuần/nhóm, 80% giúp 20% nhắc app | trả lời câu hỏi có sẵn, chia sẻ kinh nghiệm | luật từng nhóm; tài khoản cá nhân | **chỉ người thật** (community/QUEUE.md) |
 | Zalo OA | vn | chăm sóc, giữ chân, OTP/thông báo | broadcast ≤4/tháng cho follower; ZNS theo sự kiện | chuỗi tin onboarding, nhắc tính năng, xin review | ZNS cần mẫu được duyệt; broadcast giới hạn theo gói OA | engager qua Zalo OA API (token `ZALO_OA_ACCESS_TOKEN`) |
@@ -25,14 +25,14 @@ Bộ kênh theo thị trường. **Một tài khoản = một nước = một ng
 | Launch platform (Product Hunt, Uneed, Peerlist, Show HN, BetaList) | global | ngày ra mắt | 1 lần/app, đăng Tue–Wed | listing + first comment kể lý do làm | mỗi nền tảng một form | **người thật** đăng, agent soạn |
 | KOC / creator nano (DM) | vn (TikTok + Facebook) · kr (YouTube + Instagram, TikTok phụ) · global | video thật của người thật, đổi **tài khoản Pro miễn phí** (không tiền) | ≤10 liên hệ mới/ngày/nền tảng, ≤30/tuần/app; nhắc lại tối đa 1 lần sau ≥4 ngày | video thật lòng, KOC tự do sáng tạo theo `koc/BRIEF.md` | 1k–50k follower, không trẻ vị thành niên; **nhãn quảng cáo bắt buộc**: VN `#quangcao`/`#hợptác`, KR `광고`/`협찬` (hướng dẫn 공정위), global `#ad`; không hứa tiền — đòi phí → `wants_fee`, gom `QUYẾT (G5)` cuối tuần | agent `koc` nhắn DM bằng **tài khoản công ty/app đúng nước** qua Chrome; KOC tự đăng trên kênh của họ |
 
-**Ai đăng.** Kênh/tài khoản **của công ty** (page, kênh, blog, group của mình) luôn do agent đăng: Post for Me nếu có API, không thì publisher qua Chrome (`đăng qua Chrome`) khi dự án có `## Quyền tự làm (izi-company)`. "Chỉ người thật" chỉ dành cho nhóm/diễn đàn/카페/subreddit **của người khác**. Tin nhắn riêng cho KOC do agent `koc` gửi bằng tài khoản công ty/app (không dùng tài khoản cá nhân), chỉ khi `koc/TEMPLATES.md` có dòng `LOC:`, có `koc/BRIEF.md` và còn mã `free` trong `koc/CODES.md`. Kênh chưa có tài khoản ghi `chờ tài khoản` (không ghi "bỏ"): publisher kiểm lại mỗi lượt, có là đăng kho ngay. Từ khoá cột Trạng thái: TRACKER.md mục `mkt/CHANNELS.md`.
+**Ai đăng.** Kênh/tài khoản **của công ty** (page, kênh, blog, group của mình) luôn do agent đăng: Post for Me nếu có API, không thì publisher qua Chrome (`đăng qua Chrome`) khi dự án có `## Quyền tự làm (izi-company)`. "Chỉ người thật" chỉ dành cho nhóm/diễn đàn/카페/subreddit **của người khác**. Tin nhắn riêng cho KOC do agent `koc` gửi bằng tài khoản công ty/app (không dùng tài khoản cá nhân) qua Chrome đã nối, chỉ khi STATE `KOC: on`, dòng đầu `koc/TEMPLATES.md` khớp `LOC: <ngày> NATURAL|REWRITTEN` (localizer ghi, koc không tự ghi), có `koc/BRIEF.md` và còn mã `free` trong `koc/CODES.md`; không có Chrome → koc chỉ soạn tin vào `community/QUEUE.md` cho người thật gửi. Kênh chưa có tài khoản ghi `chờ tài khoản` (không ghi "bỏ"): publisher kiểm lại mỗi lượt, có là đăng kho ngay. Từ khoá cột Trạng thái: TRACKER.md mục `mkt/CHANNELS.md`.
 
 ## Tài khoản dùng chung cho app VN (quyết định của anh, 2026-12-05)
 
 App `NƯỚC: vn` chưa có bộ kênh riêng → đăng vào bộ kênh `tt:vn` của công ty trong `company/BRAND.md` (hiện là @izisoft.official…). Đây là **tạm**, tới khi app đủ điều kiện tách (mục dưới). Trên tài khoản chung:
 
 - **Mỗi app một series + nhận diện riêng** (FORMATS.md mục Series & nhân vật): dòng 1 caption = tên series + số tập; hashtag series riêng; cover cùng kiểu trong một series.
-- **Mỗi app khung giờ riêng trong ngày** — publisher chia và ghi vào `mkt/CHANNELS.md` của app (mục `## Khung giờ trên tài khoản chung`):
+- **Mỗi app khung giờ riêng trong ngày** — một chủ: **strategist** chia và ghi mục `## Khung giờ trên tài khoản chung` trong `mkt/CHANNELS.md` của app (mkt-setup chỉ tạo mục/khởi tạo theo bảng dưới; publisher chỉ đọc, không tự chia):
 
   | Thứ tự app trên `tt:vn` (theo `company/BRAND.md`) | Khung 1 (kênh video chính) | Khung 2 (kênh phụ / dự phòng) |
   |---|---|---|
@@ -66,11 +66,11 @@ Tách xong: `mkt/CHANNELS.md` của app đổi `Tài khoản` sang bộ riêng; 
 - **Cờ AI theo `render.json`**: video có giọng tổng hợp (`tts.engine` bất kỳ: gemini, chirp, fpt, elevenlabs, edge) hoặc hình AI trông như thật → TikTok `is_ai_generated: yes`, YouTube `contains_synthetic_media: true`. Chỉ giọng người thật (V8 âm gốc, KOC) + quay màn hình/footage thật → `no`. TikTok: tự gắn nhãn không làm giảm phân phối, bỏ nhãn có thể bị gỡ. VN: Luật Trí tuệ nhân tạo 134/2025/QH15 (hiệu lực 01/3/2026).
 - **Không badge trên hình** ("MOCKUP", "DỰNG LẠI"… — REVIEW.md A1). Công bố đúng chỗ: cờ nền tảng + caption (vd "giao diện đang hoàn thiện" khi dùng mockup).
 - **Nhãn quảng cáo KOC bắt buộc**: VN `#quangcao` hoặc `#hợptác`; KR `광고` hoặc `협찬` (đặt đầu caption/đầu video theo hướng dẫn 공정위); global `#ad`. Thiếu nhãn → reviewer trượt luật; koc nhắc KOC sửa.
-- **Nhạc**: tài khoản TikTok Business chỉ được dùng Commercial Music Library → nhạc **nhúng trong file** phải có giấy phép thương mại (Pixabay Music, YouTube Audio Library loại không cần ghi công, FMA CC-BY có ghi công), có dòng trong `mkt/assets/music/LIBRARY.md` + `assets/SOURCES.md`. Không nhúng nhạc trend có bản quyền; muốn âm thanh trend thì publisher chọn trong thư viện thương mại của nền tảng lúc đăng.
+- **Nhạc**: tài khoản TikTok Business chỉ được dùng Commercial Music Library → nhạc **nhúng trong file** phải có giấy phép thương mại (Pixabay Music, YouTube Audio Library loại không cần ghi công, Free Music Archive / Incompetech CC-BY có ghi công trong caption), có dòng trong `mkt/assets/music/LIBRARY.md` + `assets/SOURCES.md`. Không nhúng nhạc trend có bản quyền; muốn âm thanh trend thì publisher chọn trong thư viện thương mại của nền tảng lúc đăng.
 
 ## Giờ đăng mặc định (theo múi giờ thị trường; analyst điều chỉnh sau 2 tuần)
 
-Khung giờ dưới đây là **giờ trong ngày**, không phải ngày bắt đầu: bài đầu tiên lên ngay hôm mở marketing (khung còn lại gần nhất, hết khung thì đăng ngay), sau đó mỗi ngày mỗi kênh video ≥1 clip khi kho còn bài.
+Khung giờ dưới đây là **giờ trong ngày**, không phải ngày bắt đầu: bài đầu tiên lên ngay hôm mở marketing (khung còn lại gần nhất, hết khung thì đăng ngay — trừ tài khoản chung: chờ khung kế của app ở mục `## Khung giờ trên tài khoản chung`), sau đó mỗi ngày mỗi kênh video ≥1 clip khi kho còn bài.
 
 Nước khác VN/US: giờ theo múi giờ của `NƯỚC` (bảng dưới), khung giờ như VN: Facebook 11:30 và 19:30, TikTok/Reels/Shorts 12:00, 19:00, 21:00, Threads 08:00, 12:30, 21:00 **giờ địa phương**, rồi đổi sang UTC khi lên lịch.
 
@@ -88,7 +88,7 @@ Nước khác VN/US: giờ theo múi giờ của `NƯỚC` (bảng dưới), khu
 - Global (ưu tiên US): TikTok/Shorts 07:00, 12:00, 19:00 giờ ET (= 19:00, 00:00, 07:00 VN); X 09:00 ET; Reddit theo sub.
 - Cùng một video đăng các kênh lệch nhau ≥2 giờ và caption khác nhau.
 
-## Luật chống "nội dung hàng loạt" (reviewer chấm trục Khác biệt)
+## Luật chống "nội dung hàng loạt" (reviewer chấm trục Hiệu quả)
 
 - Một video gốc → mỗi kênh một bản: khác hook 3 giây đầu (`out.mp4` / `out-h2.mp4` / `out-h3.mp4`), khác caption, khác cover; không đăng cùng file y hệt lên 3 nền tảng trong cùng ngày.
 - **Khuôn thay phong cách**: video xoay theo khuôn V1–V10 (FORMATS.md) — không khuôn nào >40% số video trong tuần, **không quá 2 video liên tiếp cùng khuôn**. Bài chữ: không quá 30% bài trong tuần cùng một khuôn bài chữ. `videos/STYLE.md` giữ bảng `ID | khuôn | SW tham chiếu | nhạc | engine giọng | ngày`; PM/creative kiểm khi lập chuyến.

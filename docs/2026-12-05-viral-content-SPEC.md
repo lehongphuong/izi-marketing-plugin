@@ -12,7 +12,7 @@ Anh review nội dung 2 app đang chạy (Vào Ca – VN, Geomsu JLPT – KR) v�
 | 2 | Nhãn "MOCKUP / DỰNG LẠI" phủ mọi khung hình → tự báo "đồ giả" | frame V-001, V-003 Vào Ca | §5 luật A1 (đánh trượt) · §6 luật "không badge" · §7 công bố đúng chỗ (caption/cờ nền tảng) |
 | 3 | Giọng edge-tts (+8…+12%), không nhạc, không âm thanh | script.md các clip | §2 `tts.py` nhiều engine miễn phí (Gemini TTS, Google Chirp 3 HD, FPT.AI) + nhạc có giấy phép + ducking + loudnorm · edge-tts chỉ là dự phòng có cờ |
 | 4 | Reviewer chỉ chấm tuân thủ, không chấm "có dừng lướt không" → bài nhạt vẫn 83–91 điểm | REVIEW.md 4 trục | §5 thang mới: trục "Dừng lướt" 30đ + "Không nhìn ra AI" 20đ + danh sách trượt cứng A1–A10 |
-| 5 | Góc nhìn của công ty ("Bọn mình đọc 1.607 review", "Bọn mình đang làm app…") thay vì của người xem; Geomsu mở bằng "AI가 쓴 초안" | P-001, P-003, V-003 Geomsu | §6 tỷ lệ pre 80/20, cấm câu brand ở 3s đầu, nhân vật/series · §4.3 agent `localizer` |
+| 5 | Góc nhìn của công ty ("Bọn mình đọc 1.607 review", "Bọn mình đang làm app…") thay vì của người xem; Geomsu mở bằng "AI가 쓴 초안" | P-001, P-003, V-003 Geomsu | §6 tỷ lệ pre 70/15/15, cấm câu brand ở 3s đầu, nhân vật/series · §4.3 agent `localizer` |
 | 6 | Không ai xem video đang viral; researcher chỉ đọc review | researcher.md, FORMATS.md | §4.1 agent `creative` (kho mẫu SWIPE, brief cho từng video, thư viện nhạc) |
 | 7 | Đăng sai kênh: Vào Ca lên @izisoft.official (tài khoản chung công ty) | POSTS.md Vào Ca | §7 **quyết định của anh**: app VN đăng tạm chung tài khoản VN; mỗi app một series/nhận diện riêng; điều kiện tách tài khoản riêng |
 | 8 | Số lượng quá ít: 3 video/tuần/kênh | CALENDAR, CHANNELS | §7–§9 **1 video/ngày/app** (7/tuần), 3 biến thể hook, đệm ≥2 video approved, analyst giết/nhân bản định dạng sau 10 bài |
@@ -209,7 +209,7 @@ Giọng một người (nhân vật/founder), không "bọn mình đọc n revie
 ## 7. CHANNELS.md + nhịp
 
 ### 7.1 Tài khoản dùng chung cho app VN (quyết định anh)
-App `NƯỚC: vn` đăng vào bộ kênh `tt:vn` của công ty khi app chưa có bộ kênh riêng. Mỗi app có khung giờ riêng trong ngày (publisher chia: app thứ 1 → 12:00 và 19:00, app thứ 2 → 12:30 và 21:00…), series + hashtag riêng, caption có tên series ở dòng 1. Không đăng 2 video cùng app liên tiếp trong 3 giờ.
+App `NƯỚC: vn` đăng vào bộ kênh `tt:vn` của công ty khi app chưa có bộ kênh riêng. Mỗi app có khung giờ riêng trong ngày (strategist chia và ghi mục `## Khung giờ trên tài khoản chung` trong `mkt/CHANNELS.md`, publisher chỉ đọc: app thứ 1 → 12:00 và 19:00, app thứ 2 → 12:30 và 21:00…), series + hashtag riêng, caption có tên series ở dòng 1. Không đăng 2 video cùng app liên tiếp trong 3 giờ.
 
 ### 7.2 Điều kiện tách tài khoản riêng
 Khi app đạt **một** trong: ≥14 video đã đăng trên tài khoản chung **và** view trung vị của app ≥1,5× trung vị tài khoản; hoặc ≥500 follower mới quy cho series của app; hoặc app `launch` có ngân sách ads → analyst ghi đề xuất trong WEEKLY_REPORT, điều phối ghi `NEED_HUMAN Loại: TAY` ("tạo tài khoản TikTok/IG riêng cho <app>", brand soạn SIGNUP), dự phòng = tiếp tục tài khoản chung.

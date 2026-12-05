@@ -10,7 +10,7 @@ Mục tiêu: người xem **không nhìn ra AI**, dừng lướt, gửi cho bạ
 | `launch` (tuần 0–2) | 45% | 40% | 15% |
 | `live` (sau ra mắt) | 55% | 30% | 15% |
 
-- **Video `pre` nhắc app ≤1/4 số video trong tuần, và không bao giờ ở 3 giây đầu** (reviewer A5). "Nhắc app" = tên app, logo, màn hình app, hoặc câu "bọn mình/chúng tôi đang làm app…" trong lời, chữ hoặc caption.
+- **Video `pre` nhắc app ≤1/4 số video trong tuần, và không bao giờ ở 3 giây đầu**. Định nghĩa "nhắc app" và cách đo: REVIEW.md A5 (câu brand/tên app/logo trong lời hoặc chữ, hoặc cảnh màn hình app; ở `pre` không có trong 3s đầu).
 - Giai đoạn `pre`: tính năng chỉ nói "sắp có"; hậu trường (bảng Kanban `qa/`, quyết định thiết kế) tính vào cột "Về app".
 - Giai đoạn T0 (chưa quyết build, thử ý tưởng): 100% cột giải trí/đồng cảm về vấn đề, mỗi ý tưởng app 3–5 bài/video, đo xem hết + bình luận + lưu để chọn ý tưởng.
 
@@ -27,10 +27,10 @@ Mục tiêu: người xem **không nhìn ra AI**, dừng lướt, gửi cho bạ
 - **Độ dài**: 15–45s, ưu tiên 20–30s; Shorts ≤60s. Vượt 45s → `render.json` cờ `over_45s` (reviewer trừ điểm Hiệu quả).
 - **Nhạc**: luôn có nhạc nền từ `mkt/assets/music/LIBRARY.md` (mood theo brief), `volume_db` khoảng −20, `duck: true` (nhạc nhỏ xuống khi có lời). Thiếu nhạc = A4, trừ khuôn V8 giữ âm gốc.
 - **Phụ đề**: kiểu CapCut — cụm 2–3 từ (`captions.max_words: 3`), chữ to, viền, từ khoá tô màu `highlight` theo BRAND, đặt giữa khung (`pos: center`) hoặc theo brief; không phụ đề cả câu dài. Chữ tiêu đề cảnh (`text`) ≤2 dòng ở trên.
-- **Giọng**: engine `auto` (Gemini → Chirp 3 HD → FPT → ElevenLabs → edge dự phòng), giọng + style theo STRATEGY/brief, tốc độ `rate: 1.0` (không tăng tốc). edge-tts chỉ khi điều phối chấp nhận (REVIEW.md A2).
+- **Giọng**: engine `auto` (Gemini → Chirp 3 HD → FPT → ElevenLabs → edge dự phòng), chọn **chung cả reel**; người kể theo dòng `GIỌNG:` của STATE (nguồn duy nhất, hơn STRATEGY); nhiều vai (V1, V10, series) → giọng theo cảnh qua map `voices` của reel + `voice.role` từng cảnh (mục Series & nhân vật); tốc độ `rate: 1.0` (không tăng tốc). edge-tts chỉ khi điều phối chấp nhận (REVIEW.md A2).
 - **3 biến thể hook** mỗi video (`hooks` trong `reel.json`, dựng bằng `make-reel.py --hook-variants` → `out-h2.mp4`, `out-h3.mp4`).
 - **Ảnh app**: ảnh chụp màn hình thật từ `qa/evidence/screens/` (đã có dữ liệu demo), cắt đúng vùng đang nói, luôn có chuyển động (zoom/pan); không dùng màn rỗng. Ưu tiên quay màn hình (`screenrec.sh`) hơn ảnh.
-- Phim lemo-opuscar (`F-xxx`): không dùng cho kênh video chính (toàn hình dựng, dính A8 `no_real_footage`); chỉ cho blog/landing/store khi strategist ghi trong CALENDAR.
+- Phim lemo-opuscar (`F-xxx`): không dùng cho TikTok/Reels/Shorts/kênh video chính (toàn hình dựng, dính A8 `no_real_footage`); chỉ cho blog/landing/store khi strategist ghi trong CALENDAR.
 
 ## 10 khuôn video V1–V10 (thay "phong cách xoay vòng" cũ)
 
@@ -42,6 +42,7 @@ Nguồn hình ghi theo đúng cú pháp shot list của brief: `screenrec` (quay
 - **Là gì**: đoạn chat chủ–nhân viên / bạn bè hiện từng tin trên cảnh thật, kết bằng một cú twist ai cũng từng gặp. Người xem tự thấy mình → tag người kia.
 - **Cảnh**: 0–1,5s cảnh thật + tin đầu (chính là hook) · 1,5–15s mỗi tin một cú 1–2s, đổi góc b-roll mỗi tin, lời đọc thì thầm hoặc chỉ nhạc · 15–20s tin twist (dừng 1,5s cho đọc) · cuối ≤2s câu chốt.
 - **Nguồn**: `broll`/`footage` đúng bối cảnh (quầy quán, bàn học) > `screenrec`. Tin nhắn là chữ `text` của từng cảnh, bong bóng trung tính — **không giả giao diện Zalo/Messenger/KakaoTalk**.
+- **Giọng**: có đọc lời thì mỗi tin một vai — cảnh ghi `"voice": {"role": "<vai>"}` (vd `chu`, `nhanvien`), giọng từng vai trong map `voices` của reel (cú pháp: mục Series & nhân vật).
 - **VN**: hook "Chị ơi em tới rồi nha (6:58)" → "Sổ ghi em 7:12 đó em" → "Em có chụp hình lúc 6:58 nè chị" → "Ừ thôi lần này chị bỏ qua" → chữ chốt "Ai làm ca rồi mới hiểu". `launch/live`: thêm 2s quay màn hình bấm vào ca hiện giờ thật.
 - **KR**: "시험 어땠어?" → "청해는 괜찮았는데 독해에서 한자가 하나도 안 읽혔어" → "단어장 매일 봤잖아" → "뜻만 외우고 읽는 법은 안 외웠지…" → chữ chốt "나만 이런 거 아니죠?"
 
@@ -77,6 +78,7 @@ Nguồn hình ghi theo đúng cú pháp shot list của brief: `screenrec` (quay
 - **Là gì**: quay màn hình app thật: một thao tác → kết quả đáng giá nhất, ≤15s. Không giải thích tính năng, chỉ cho thấy.
 - **Cảnh**: 0–1,5s kết quả hoặc câu tình huống ("Cuối tháng, lương tự ra") · 1,5–12s thao tác thật (`screenrec.sh` + mobile-mcp, dữ liệu demo đẹp), zoom vào chỗ quan trọng, mỗi cú ≤2s · 12–15s kết quả + CTA.
 - **Nguồn**: `screenrec` (bắt buộc) > `screen` (ảnh app, chỉ khi không quay được).
+- **Giai đoạn `pre`**: không mở bằng màn app — 0–3s là tình huống (cảnh thật/b-roll + chữ, không tên app/logo), màn app xuất hiện từ giây 3 (REVIEW.md A5). Video V6 tính là video nhắc app.
 - **VN**: bấm "Vào ca" → giờ ghi 6:58 → mở bảng lương cuối tháng đã tự cộng.
 - **KR**: 1분 퀴즈 3문제 풀기 → 틀린 문제가 오답노트에 바로 쌓이는 화면.
 
@@ -88,7 +90,7 @@ Nguồn hình ghi theo đúng cú pháp shot list của brief: `screenrec` (quay
 - **KR**: trend "~하는 사람 특징" → "JLPT 준비하는 사람 특징": 폰 언어 일본어로 바꿈, 편의점 일본 과자 성분표 읽음, 단어장 3권 시작만 함.
 
 ### V8 — Founder/team (người thật)
-- **Là gì**: clip người thật do anh/nhân viên/người dùng thử quay và thả vào `mkt/footage/INBOX/` (20–40s), giữ âm gốc + phụ đề cụm từ. Đây là khuôn duy nhất được không có nhạc (A4 miễn).
+- **Là gì**: clip người thật do anh/nhân viên/người dùng thử quay và thả vào `mkt/footage/INBOX/` (20–40s), giữ âm gốc + phụ đề cụm từ. Đây là khuôn duy nhất được không có nhạc (A4 miễn). Cảnh footage người nói đặt `"keep_audio": true` trong `reel.json` (giữ âm gốc; `say` khi đó chỉ làm phụ đề, không đọc TTS).
 - **Cảnh**: 0–1,5s câu mạnh nhất của clip đưa lên đầu · thân: cắt bỏ ngập ngừng, chia clip thành nhiều cảnh ≤2s (`in`/`out` liền nhau, `zoom` xen kẽ kiểu punch-in) để không dính A3 · cuối 1 câu hỏi cho người xem.
 - **Nguồn**: `footage` (bắt buộc, ghi `footage/LOG.md`). Người trong hình phải đồng ý.
 - **VN**: chủ quán thật kể "Tháng rồi tôi trả dư tiền giờ vì sổ ghi sai" (chỉ khi chuyện có thật). Ở `pre` không mở bằng "Tôi đang làm app…" (A5) — mở bằng vấn đề.
@@ -102,7 +104,7 @@ Nguồn hình ghi theo đúng cú pháp shot list của brief: `screenrec` (quay
 - **KR**: 손으로 오답 정리하기 (공책, 형광펜) vs 앱에서 틀린 문제만 모아 다시 풀기.
 
 ### V10 — Series nhân vật
-- **Là gì**: một tập của series cố định (mục Series & nhân vật): cùng tên series, cùng nhân vật, cùng giọng, số tập trên frame 0 và dòng 1 caption. Mỗi tập một tình huống.
+- **Là gì**: một tập của series cố định (mục Series & nhân vật): cùng tên series, cùng nhân vật, cùng giọng, số tập trên frame 0 và dòng 1 caption. Mỗi tập một tình huống. Giọng nhân vật: chép map giọng của series trong STRATEGY vào `voices` của reel, mỗi cảnh có lời ghi `"voice": {"role": "<vai>"}` (cú pháp: mục Series & nhân vật).
 - **Cảnh**: 0–1,5s tên series + số tập + câu tình huống · thân theo một khuôn V1–V9 bất kỳ (ghi trong brief) · cuối câu cửa miệng cố định của nhân vật.
 - **Nguồn**: như khuôn gốc của tập.
 - **VN**: "Chuyện làm ca #7: Bạn part-time quên bấm ra ca" — chị chủ quán (giọng nữ miền Nam, dí dỏm) + bạn part-time (giọng trẻ), kết bằng câu cửa miệng "Ca sau nhớ nha em".
@@ -112,7 +114,12 @@ Nguồn hình ghi theo đúng cú pháp shot list của brief: `screenrec` (quay
 
 ## Series & nhân vật
 
-- Mỗi app có **≥1 series có tên** + nhân vật/giọng cố định, ghi trong `mkt/STRATEGY.md` (tên series, nhân vật ≤2, tính cách 1 dòng, engine + giọng + style TTS, câu mở/câu cửa miệng, hashtag series). Ví dụ: Vào Ca — "Chuyện làm ca #n" (chị chủ quán + bạn part-time); Geomsu — "N3 1분 퀴즈 #n" (giọng 쌤 cố định).
+- Mỗi app có **≥1 series có tên** + nhân vật/giọng cố định, ghi trong `mkt/STRATEGY.md` (tên series, nhân vật ≤2, tính cách 1 dòng, giọng + style TTS, câu mở/câu cửa miệng, hashtag series). Ví dụ: Vào Ca — "Chuyện làm ca #n" (chị chủ quán + bạn part-time); Geomsu — "N3 1분 퀴즈 #n" (giọng 쌤 cố định).
+- **Giọng theo vai** (cú pháp `reel.json`, mục chuẩn — agent dẫn về đây): engine chọn **chung cả reel** (`auto` có thể lùi engine), nên mỗi vai ghi một tên giọng cho **từng engine** trong map `voices` của reel:
+  ```json
+  "voices": {"chu": {"gemini": "Kore", "chirp": "vi-VN-Chirp3-HD-Kore", "fpt": "banmai", "elevenlabs": "<id>", "edge": "vi-VN-HoaiMyNeural", "style": "nữ miền Nam, dí dỏm", "rate": 1.0}}
+  ```
+  Cảnh có lời ghi `"voice": {"role": "<vai>", "voice": "<tên>", "style": "<chỉ dẫn>", "rate": 1.0}` — mọi khoá tuỳ chọn; viết gọn chuỗi `"voice": "<vai>"` = `{"role": "<vai>"}`. Cảnh không ghi vai dùng người kể (`GIỌNG:` của STATE). Không có map → make-reel tự chọn giọng khác giới cho vai thứ hai (nên vẫn ghi map để giữ giọng nhân vật cố định qua các tập). `render.json`: `tts.voices` = giọng thực dùng, `tts.roles` = `{vai: giọng}` — reviewer/analyst đối chiếu ở đây. Brief ghi vai cho từng cú có lời (TRACKER.md mẫu `brief.md`).
 - Series chiếm ≥1/3 số video tuần; số tập tăng liên tục, không đánh lại.
 - Trên tài khoản VN dùng chung (CHANNELS.md), series là cách người xem nhận ra app: dòng 1 caption = tên series + số tập; hashtag series riêng từng app.
 - Nhân vật hư cấu được phép (giải trí), nhưng không giả làm người dùng thật, không lời chứng thực ("tôi dùng app này và…") từ nhân vật.
@@ -159,38 +166,38 @@ Nguồn hình ghi theo đúng cú pháp shot list của brief: `screenrec` (quay
 
 Cấm trong lời đọc (`say`), chữ trên hình (`text`, `hooks`), caption, bài chữ, tin KOC. Ngoại lệ duy nhất: trích nguyên văn bình luận thật (V3) hoặc lời người thật trong footage (V8). Dùng nghĩa sát thay thế ("giúp quán tính lương đúng" thay "giải pháp tối ưu"). Reviewer/analyst thấy mẫu mới lặp lại → thêm vào bảng (ghi ngày).
 
-| vi | ko | en |
-|---|---|---|
-| giải pháp (toàn diện/thông minh) | 솔루션 | game-changer |
-| tối ưu / tối ưu hoá | 최적화 | seamless / seamlessly |
-| trải nghiệm liền mạch | 혁신적인 | unlock (your potential…) |
-| nâng tầm | ~하는 것이 중요합니다 | elevate |
-| đột phá / cách mạng hoá | 획기적인 | revolutionize |
-| hãy cùng (… khám phá) | 함께 알아볼까요? | let's dive in / dive into |
-| đừng bỏ lỡ | 놓치지 마세요 | don't miss out |
-| trong thời đại số / thời đại 4.0 | 지금 바로 시작하세요 | in today's fast-paced world |
-| không chỉ … mà còn … | ~를 경험해 보세요 | it's not just X, it's Y |
-| dễ dàng hơn bao giờ hết | 원활한 | effortless / effortlessly |
-| một cách hiệu quả / hiệu quả vượt trội | 효율적으로 / 극대화 | boost your productivity |
-| tiết kiệm thời gian và công sức | 한 단계 업그레이드 | take it to the next level |
-| người bạn đồng hành / trợ thủ đắc lực | 새로운 차원의 | your ultimate companion |
-| hành trình (… của bạn) | 여정 | embark on a journey |
-| chìa khoá (thành công) | 스마트하게 | the key to success |
-| mang đến cho bạn | ~에 대해 알아보겠습니다 | harness the power of |
-| thay đổi cuộc chơi | 게임 체인저 | cutting-edge |
-| Xin chào các bạn, hôm nay mình sẽ… | 안녕하세요 여러분, 오늘은… | Hey guys, today I'm going to… |
-| Bạn có biết…? (mở đầu) | 알고 계셨나요? (첫 문장) | Did you know…? (opener) |
-| bọn mình đang làm app… (ở đầu) | 저희가 만든 앱… / 저희 앱은 (첫 3초) | we're building an app… (opener) |
-| bọn mình đã đọc <n> review | AI가 쓴 초안 / AI가 만든 (자기 소개) | we're excited to announce |
-| sứ mệnh / tầm nhìn | ~에 있어서 (번역투) | leverage / streamline |
-| vô cùng tiện lợi | ~를 통해 ~할 수 있습니다 (번역투) | look no further |
-| đáp ứng mọi nhu cầu | 다양한 기능을 제공합니다 | whether you're a … or a … |
-| hãy để <app> lo | 완벽한 | say goodbye to … |
+| vi | ko | en | ja |
+|---|---|---|---|
+| giải pháp (toàn diện/thông minh) | 솔루션 | game-changer | ソリューション |
+| tối ưu / tối ưu hoá | 최적화 | seamless / seamlessly | 最適化 / 最適な |
+| trải nghiệm liền mạch | 혁신적인 | unlock (your potential…) | シームレスな体験 |
+| nâng tầm | ~하는 것이 중요합니다 | elevate | 〜することが重要です |
+| đột phá / cách mạng hoá | 획기적인 | revolutionize | 革新的な / 画期的な |
+| hãy cùng (… khám phá) | 함께 알아볼까요? | let's dive in / dive into | さあ、一緒に見ていきましょう |
+| đừng bỏ lỡ | 놓치지 마세요 | don't miss out | お見逃しなく / 見逃せない |
+| trong thời đại số / thời đại 4.0 | 지금 바로 시작하세요 | in today's fast-paced world | 現代社会において / 今すぐ始めましょう |
+| không chỉ … mà còn … | ~를 경험해 보세요 | it's not just X, it's Y | 〜だけでなく〜も / 〜を体験してください |
+| dễ dàng hơn bao giờ hết | 원활한 | effortless / effortlessly | これまで以上に簡単に |
+| một cách hiệu quả / hiệu quả vượt trội | 효율적으로 / 극대화 | boost your productivity | 効率的に / 生産性を最大化 |
+| tiết kiệm thời gian và công sức | 한 단계 업그레이드 | take it to the next level | 次のレベルへ / ワンランク上の |
+| người bạn đồng hành / trợ thủ đắc lực | 새로운 차원의 | your ultimate companion | 頼れるパートナー / 新たな次元の |
+| hành trình (… của bạn) | 여정 | embark on a journey | 〜への旅 / 旅路 |
+| chìa khoá (thành công) | 스마트하게 | the key to success | 成功への鍵 / スマートに |
+| mang đến cho bạn | ~에 대해 알아보겠습니다 | harness the power of | 〜についてご紹介します / 〜の力を活用 |
+| thay đổi cuộc chơi | 게임 체인저 | cutting-edge | ゲームチェンジャー / 最先端の |
+| Xin chào các bạn, hôm nay mình sẽ… | 안녕하세요 여러분, 오늘은… | Hey guys, today I'm going to… | みなさん、こんにちは！今日は… |
+| Bạn có biết…? (mở đầu) | 알고 계셨나요? (첫 문장) | Did you know…? (opener) | ご存知ですか？（冒頭） |
+| bọn mình đang làm app… (ở đầu) | 저희가 만든 앱… / 저희 앱은 (첫 3초) | we're building an app… (opener) | 私たちが開発したアプリ…（冒頭3秒） |
+| bọn mình đã đọc <n> review | AI가 쓴 초안 / AI가 만든 (자기 소개) | we're excited to announce | 〜をお知らせできることを嬉しく思います |
+| sứ mệnh / tầm nhìn | ~에 있어서 (번역투) | leverage / streamline | 〜において（翻訳調）/ 〜を可能にします |
+| vô cùng tiện lợi | ~를 통해 ~할 수 있습니다 (번역투) | look no further | 〜を通じて〜することができます（翻訳調） |
+| đáp ứng mọi nhu cầu | 다양한 기능을 제공합니다 | whether you're a … or a … | 多彩な機能を提供します / あらゆるニーズに応える |
+| hãy để <app> lo | 완벽한 | say goodbye to … | 完璧な / 〜にさよならしましょう |
 
 ## Luật hình ảnh
 
 - **Không badge phủ khung** (A1): không "MOCKUP", "DỰNG LẠI", "ảnh minh hoạ", "demo", "개발 중 화면", "예시 상황이에요", "sample"… trên hình. Cần công bố thì công bố đúng chỗ: caption + cờ nền tảng (CHANNELS.md mục Công bố AI).
-- Thứ tự ưu tiên nguồn hình: **quay màn hình app thật** (`screenrec`) > **footage người thật** (`footage/INBOX`) > **b-roll có giấy phép** (`broll.py`, ghi `assets/SOURCES.md`) > ảnh chụp app thật > mockup designer.
+- Thứ tự ưu tiên nguồn hình: **quay màn hình app thật** (`screenrec`) > **footage người thật** (`footage/INBOX`) > **b-roll có giấy phép** (`broll.py`, ghi `assets/SOURCES.md`) > ảnh chụp app thật (mockup designer chỉ khi app chưa có màn đó) > card.
 - Mockup chỉ khi app chưa có màn đó; không đặt nhãn trên hình; caption thêm một câu "giao diện đang hoàn thiện".
 - Cấm dựng ảnh giả giao diện app khác/đối thủ, giả giao diện Zalo/Messenger/KakaoTalk, giả bình luận, giả số view/đánh giá.
 - Mỗi video ≥1 cảnh nguồn video thật (A8); ảnh tĩnh ≤30% (A3); card chữ ≤25% (A9).
