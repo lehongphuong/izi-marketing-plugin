@@ -172,6 +172,8 @@ Duyệt thông điệp tuần 1 · bài `needs_human` (giá, khuyến mãi, so s
 
 Dưới izi-company (0.2.0): `NEED_HUMAN` ghi thêm `Loại: QUYẾT | TAY`, `Phương án`, `Khuyên`, `Dự phòng` — CEO của công ty trả lời câu `QUYẾT` (thông điệp tuần 1, bài held, tín hiệu đỏ, đổi kênh) ngay trong lượt và ghi vào mục `## Quyết định của CEO (izi-company)` của `CLAUDE.md`; chi tiền đi cổng G5 của công ty; chỉ `TAY` (kênh mới, mã 2 bước) tới bạn. `CLAUDE.md` có `## Quyền tự làm (izi-company)` thì publisher và mkt-setup tự nối kênh, tự lấy API key Post for Me qua Chrome profile công ty.
 
+0.3.0 — **một tài khoản = một nước**: publisher và mkt-setup chỉ dùng tài khoản đúng handle/id của app (bộ kênh trong `company/BRAND.md` của izi-company), không gắn theo tên nền tảng; STATE có `NƯỚC`/`NGÔN NGỮ`, giờ đăng theo múi giờ nước; reviewer trả bài sai ngôn ngữ/nước của kênh; analyst báo đỏ khi người xem đúng nước < 50%; strategist ưu tiên Shorts/Reels khi TikTok không tạo ở nước đó.
+
 ## ⚠️ Nên biết trước khi bật
 
 - `publisher` **đăng thật** lên tài khoản của bạn qua Post for Me. Tuần đầu nên chạy `/mkt review-all` để xem bài trước; đổi sang `auto` khi tin reviewer.
