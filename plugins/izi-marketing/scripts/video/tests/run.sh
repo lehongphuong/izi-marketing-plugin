@@ -1,0 +1,191 @@
+#!/usr/bin/env bash
+# tests/run.sh — kiểm engine video (make-reel, tts, broll, screenrec, voice-test, check-tools, fetch-assets) KHÔNG cần mạng, KHÔNG cần khoá.
+# Dùng: bash plugins/izi-marketing/scripts/video/tests/run.sh   → in PASS/FAIL từng mục, cuối cùng `PASS n/n`; có FAIL → exit 1.
+# - Nguồn giả bằng ffmpeg (testsrc/sine), API giả lập bằng tests/mock_api.py trên 127.0.0.1 (khoá giả test-*-key).
+# - Mọi file tạo ra nằm trong thư mục tạm, tự xoá khi xong (đặt KEEP=1 để giữ lại xem).
+# - Mục cần mạng thật (edge-tts) chỉ chạy khi có mạng, không thì SKIP (không tính vào n).
+set -u
+HERE="$(cd "$(dirname "$0")" && pwd)"; V="$(dirname "$HERE")"
+T="$(mktemp -d "${TMPDIR:-/tmp}/izi-reel-test.XXXXXX")"
+MOCK_PID=""
+cleanup() { [ -n "$MOCK_PID" ] && { kill "$MOCK_PID" 2>/dev/null; wait "$MOCK_PID" 2>/dev/null; }; if [ "${KEEP:-}" = 1 ]; then echo "giữ thư mục test: $T"; else rm -rf "$T"; fi; }
+trap cleanup EXIT
+# Cách ly: không khoá thật, cache riêng, chạy trong thư mục tạm (không đọc .env của dự án), edge tắt trừ mục mạng.
+for k in GEMINI_API_KEY GOOGLE_TTS_API_KEY FPT_TTS_API_KEY ELEVENLABS_API_KEY PEXELS_API_KEY PIXABAY_API_KEY GEMINI_TTS_MODEL \
+         ELEVENLABS_MODEL ELEVENLABS_VOICE_ID IZI_GEMINI_BASE IZI_CHIRP_BASE IZI_FPT_BASE IZI_ELEVEN_BASE IZI_PEXELS_BASE IZI_PIXABAY_BASE IZI_FONTS_DIR; do unset "$k"; done
+export IZI_CACHE_DIR="$T/cache" IZI_TTS_DISABLE=edge
+cd "$T" || exit 1
+pass=0; fail=0; skip=0; n=0
+ok()   { pass=$((pass+1)); n=$((n+1)); echo "PASS $n. $1"; }
+bad()  { fail=$((fail+1)); n=$((n+1)); echo "FAIL $n. $1"; [ -f "$T/last.log" ] && sed 's/^/     | /' "$T/last.log" | tail -8; }
+skp()  { skip=$((skip+1)); echo "SKIP    $1"; }
+t()    { local name="$1"; shift; if "$@" >"$T/last.log" 2>&1; then ok "$name"; else bad "$name"; fi; }   # t <tên> <lệnh…>
+py()   { python3 -c "$1" "${@:2}"; }                                                                     # py '<assert…>' args
+probe(){ ffprobe -v error -show_entries "stream=codec_type,codec_name,width,height,pix_fmt,sample_rate:format=duration" -of json "$1"; }
+
+echo "== chuẩn bị nguồn giả trong $T"
+ffmpeg -hide_banner -loglevel error -y -f lavfi -i testsrc2=size=1080x1920:rate=30 -t 5 -pix_fmt yuv420p portrait.mp4
+ffmpeg -hide_banner -loglevel error -y -f lavfi -i testsrc=size=1920x1080:rate=25 -f lavfi -i sine=f=440 -t 4 -pix_fmt yuv420p -shortest landscape.mp4
+ffmpeg -hide_banner -loglevel error -y -f lavfi -i "testsrc2=size=1170x2532" -frames:v 1 screen.png
+ffmpeg -hide_banner -loglevel error -y -f lavfi -i "sine=f=220:d=40" -f lavfi -i "sine=f=330:d=40" -filter_complex amerge -ac 2 -b:a 128k music.mp3
+ffmpeg -hide_banner -loglevel error -y -f lavfi -i "sine=f=300:d=1.2" -ac 1 -b:a 64k voice.mp3
+[ -s portrait.mp4 ] && [ -s landscape.mp4 ] && [ -s screen.png ] && [ -s music.mp3 ] || { echo "không tạo được nguồn giả (ffmpeg?)"; exit 1; }
+
+cat > reel.json <<'EOF'
+{"lang": "vi", "size": [1080, 1920], "fps": 30,
+ "voice": {"engine": "auto", "voice": "", "style": "tự nhiên", "rate": 1.0},
+ "music": {"file": "music.mp3", "volume_db": -20, "duck": true},
+ "captions": {"mode": "words", "max_words": 3, "pos": "center", "font": "BeVietnamPro-ExtraBold", "size": 84, "color": "#FFFFFF", "highlight": "#FFD400", "stroke": 8},
+ "max_shot": 2.0,
+ "scenes": [
+  {"src": "portrait.mp4", "in": 0.5, "out": 4.5, "say": "Bảy giờ năm chín, chạy vào quán, thở không ra hơi.", "text": "Tới sớm vẫn bị ghi trễ?", "fit": "cover", "zoom": "in", "speed": 1.0},
+  {"src": "screen.png", "say": "Cuối tháng lương tự ra, khỏi ngồi cộng tay.", "zoom": "out"},
+  {"card": {"bg": "#111111", "text": "Bạn bị trừ lương oan bao giờ chưa?"}, "dur": 1.6},
+  {"src": "landscape.mp4", "say": "Bấm một cái, xong. Khỏe re.", "fit": "blur"}
+ ],
+ "hooks": [{"text": "Chủ quán ơi, coi cái này", "say": "Chủ quán ơi, coi cái này."}]}
+EOF
+# Thời lượng mong đợi, tính độc lập theo SPEC: max(lời 14 ký tự/s + 0,15, dur, 0,8) mỗi cảnh.
+EXP=$(py 'import json,sys
+r=json.load(open(sys.argv[1])); print(round(sum(max(len(s.get("say",""))/14.0+0.15 if s.get("say") else 0, float(s.get("dur") or 0), 0.8) for s in r["scenes"]),3))' reel.json)
+echo "   thời lượng mong đợi ≈ ${EXP}s"
+
+echo "== cú pháp"
+t "py_compile mọi .py" python3 -m py_compile "$V"/*.py "$HERE"/*.py
+t "bash -n mọi .sh" bash -c 'for f in "$0"/*.sh "$1"/*.sh; do bash -n "$f" || exit 1; done' "$V" "$HERE"
+
+echo "== make-reel --dry-run"
+python3 "$V/make-reel.py" reel.json dry/out.mp4 --dry-run --hook-variants >dry.txt 2>"$T/last.log"; rc=$?
+if [ $rc -eq 0 ] && grep -q "KẾ HOẠCH" dry.txt && [ ! -e dry/out.mp4 ] && [ ! -e dry/render.json ]; then ok "--dry-run in kế hoạch, không tạo mp4"; else cp dry.txt "$T/last.log" 2>/dev/null; bad "--dry-run (rc=$rc)"; fi
+t "--dry-run có flags + duration_est hợp lý" py 'import json,sys
+j=json.loads(open("dry.txt").read().strip().splitlines()[-1]); assert j["dry_run"] and abs(j["duration_est"]-float(sys.argv[1]))<0.3, j
+assert j["max_shot_len"]<=2.05 and "no_music" not in j["flags"], j' "$EXP"
+
+echo "== make-reel --no-tts --hook-variants (4 cảnh + nhạc)"
+t0=$(date +%s)
+t "make-reel chạy xong (exit 0)" python3 "$V/make-reel.py" reel.json o/out.mp4 --no-tts --hook-variants
+echo "   ($(( $(date +%s) - t0 ))s)"
+probe o/out.mp4 > o.json 2>/dev/null || echo '{}' > o.json
+t "1080×1920 H.264 yuv420p" py 'import json; j=json.load(open("o.json")); v=[s for s in j["streams"] if s["codec_type"]=="video"][0]
+assert (v["width"],v["height"],v["codec_name"],v["pix_fmt"])==(1080,1920,"h264","yuv420p"), v'
+t "có audio AAC 48kHz" py 'import json; j=json.load(open("o.json")); a=[s for s in j["streams"] if s["codec_type"]=="audio"][0]
+assert a["codec_name"]=="aac" and a["sample_rate"]=="48000", a'
+t "thời lượng đúng ±0,3s" py 'import json,sys; j=json.load(open("o.json")); d=float(j["format"]["duration"]); assert abs(d-float(sys.argv[1]))<=0.3, (d, sys.argv[1])' "$EXP"
+t "contact.png tồn tại, rộng 1620" py 'from PIL import Image; im=Image.open("o/contact.png"); assert im.width==1620, im.size'
+t "render.json: max_shot_len ≤ 2.05, cảnh dài tự tách cú" py 'import json; r=json.load(open("o/render.json"))
+assert r["max_shot_len"]<=2.05, r["max_shot_len"]; assert [s["src_type"] for s in r["scenes"]]==["video","image","card","video"], r["scenes"]
+assert r["scenes"][0]["shots"]>=2 and r["scenes"][1]["shots"]>=2, r["scenes"]'
+t "render.json đủ trường SPEC" py 'import json; r=json.load(open("o/render.json"))
+for k in ("duration","scenes","max_shot_len","static_ratio","card_ratio","tts","music","captions_mode","flags"): assert k in r, k
+assert set(r["tts"])>={"engine","voices","fallback"} and r["music"]["file"]=="music.mp3" and r["captions_mode"]=="words"
+assert set(r["flags"])<= {"edge_tts_fallback","no_music","static_ratio>0.3","card_ratio>0.25","shot>2.5s","no_real_footage","over_45s"}'
+t "có nhạc → không cờ no_music" py 'import json; r=json.load(open("o/render.json")); assert "no_music" not in r["flags"], r["flags"]'
+t "frame 0 có hook (hook_frame0)" py 'import json; r=json.load(open("o/render.json")); assert r["hook_frame0"] is True'
+t "out.srt + out.txt có lời" py 'import io; s=io.open("o/out.srt",encoding="utf-8").read(); x=io.open("o/out.txt",encoding="utf-8").read()
+assert "00:00:00,000 -->" in s and "Bảy giờ" in s and "Cuối tháng" in x'
+t "--hook-variants sinh out-h2.mp4 hợp lệ" py 'import json,subprocess
+j=json.loads(subprocess.run(["ffprobe","-v","error","-show_entries","stream=width,height,codec_type","-of","json","o/out-h2.mp4"],capture_output=True,text=True).stdout)
+assert {s["codec_type"] for s in j["streams"]}=={"video","audio"} and j["streams"][0]["width"]==1080
+r=json.load(open("o/render.json")); assert r["variants"][0]["file"]=="out-h2.mp4" and "error" not in r["variants"][0]'
+t "ảnh tĩnh có chuyển động (khung đầu ≠ khung cuối cú 1 cảnh ảnh)" py 'import json,subprocess
+from PIL import Image, ImageChops
+r=json.load(open("o/render.json")); s0=r["scenes"][0]["dur"]; d=r["scenes"][1]["dur"]/r["scenes"][1]["shots"]
+for i,t in enumerate((s0+0.05, s0+d-0.1)):
+    subprocess.run(["ffmpeg","-y","-loglevel","error","-ss",str(t),"-i","o/out.mp4","-frames:v","1",f"m{i}.png"],check=True)
+a=Image.open("m0.png").convert("L").crop((0,1500,1080,1900)); b=Image.open("m1.png").convert("L").crop((0,1500,1080,1900))
+assert ImageChops.difference(a,b).getbbox() is not None'
+
+echo "== bỏ nhạc / chỉ ảnh / lỗi đầu vào"
+py 'import json; r=json.load(open("reel.json")); r.pop("music"); r.pop("hooks"); json.dump(r,open("reel-nomusic.json","w"),ensure_ascii=False)'
+t "không nhạc → cờ no_music" bash -c 'python3 "$0/make-reel.py" reel-nomusic.json nm/out.mp4 --no-tts >/dev/null && python3 -c "import json; r=json.load(open(\"nm/render.json\")); assert \"no_music\" in r[\"flags\"], r[\"flags\"]"' "$V"
+cat > reel-img.json <<'EOF'
+{"lang": "vi", "music": {"file": "music.mp3"}, "scenes": [
+  {"src": "screen.png", "dur": 5.0, "text": "Ảnh dài 5 giây"},
+  {"card": {"text": "Thẻ chữ"}, "dur": 2.4}]}
+EOF
+t "toàn ảnh/card → no_real_footage, static_ratio>0.3, card_ratio>0.25; ảnh 5s tách 3 cú" bash -c 'python3 "$0/make-reel.py" reel-img.json im/out.mp4 --no-tts >/dev/null && python3 -c "
+import json; r=json.load(open(\"im/render.json\")); f=r[\"flags\"]
+assert {\"no_real_footage\",\"static_ratio>0.3\",\"card_ratio>0.25\"} <= set(f), f
+assert r[\"scenes\"][0][\"shots\"]==3 and r[\"max_shot_len\"]<=2.05, r[\"scenes\"]"' "$V"
+cat > reel-ko.json <<'EOF'
+{"lang": "ko", "captions": {"font": "BeVietnamPro-ExtraBold"}, "scenes": [
+  {"src": "portrait.mp4", "say": "시험 2주 전인데 단어가 하나도 안 외워져요?", "text": "N3 1분 퀴즈 #3"},
+  {"card": {"text": "정답은 3초 뒤에!"}, "dur": 1.2}]}
+EOF
+t "reel tiếng Hàn: font có chữ Hàn được tự chọn" bash -c 'python3 "$0/make-reel.py" reel-ko.json ko/out.mp4 --no-tts >/dev/null && python3 -c "
+import json; r=json.load(open(\"ko/render.json\")); assert any(k in r[\"font\"] for k in (\"NotoSansKR\",\"AppleSDGothic\",\"Arial Unicode\")), r[\"font\"]"' "$V"
+py 'import json; r=json.load(open("reel.json")); r["scenes"][0]["src"]="khong-co.mp4"; json.dump(r,open("reel-bad.json","w"))'
+python3 "$V/make-reel.py" reel-bad.json bad/out.mp4 --no-tts >"$T/last.log" 2>&1; rc=$?
+[ $rc -eq 2 ] && ok "thiếu file nguồn → exit 2" || bad "thiếu file nguồn → exit 2 (rc=$rc)"
+
+echo "== tts.py (không khoá)"
+python3 "$V/tts.py" --engine gemini --lang vi --text "xin chào" --out x.wav >"$T/last.log" 2>&1; rc=$?
+[ $rc -eq 3 ] && grep -q GEMINI_API_KEY "$T/last.log" && ok "tts --engine gemini thiếu khoá → exit 3" || bad "tts thiếu khoá → exit 3 (rc=$rc)"
+t "tts --list trả JSON, fpt không hỗ trợ ko" py 'import json,subprocess,sys
+j=json.loads(subprocess.run([sys.executable,sys.argv[1]+"/tts.py","--list","--lang","ko"],capture_output=True,text=True).stdout)
+assert set(j)=={"gemini","chirp","fpt","elevenlabs","edge"} and not j["fpt"]["available"]' "$V"
+
+echo "== broll.py (không khoá)"
+python3 "$V/broll.py" search --q "coffee" --out broll/ >"$T/last.log" 2>&1; rc=$?
+[ $rc -eq 3 ] && grep -q PEXELS_API_KEY "$T/last.log" && ok "broll thiếu khoá → exit 3" || bad "broll thiếu khoá → exit 3 (rc=$rc)"
+
+echo "== API giả lập (định dạng request/response theo tài liệu chính thức)"
+python3 "$HERE/mock_api.py" "$T/port" "$T/voice.mp3" "$T/portrait.mp4" & MOCK_PID=$!
+for _ in $(seq 1 50); do [ -s "$T/port" ] && break; sleep 0.1; done
+P=$(cat "$T/port" 2>/dev/null); M="http://127.0.0.1:$P"
+export IZI_GEMINI_BASE="$M" IZI_CHIRP_BASE="$M" IZI_FPT_BASE="$M" IZI_ELEVEN_BASE="$M" IZI_PEXELS_BASE="$M" IZI_PIXABAY_BASE="$M"
+wavok='import json,sys,wave; j=json.loads(open(sys.argv[1]).read().strip().splitlines()[-1]); w=wave.open(sys.argv[2])
+assert j["engine"]==sys.argv[3] and w.getframerate()==48000 and w.getnchannels()==1 and j["duration"]>0.3, j'
+GEMINI_API_KEY=test-gemini-key python3 "$V/tts.py" --engine gemini --lang vi --style "vui" --text "Bảy giờ năm chín." --out g.wav >g.json 2>"$T/last.log"
+t "gemini: ListModels chọn model tts mới nhất, PCM 24k → WAV 48k" bash -c 'python3 -c "$0" g.json g.wav gemini && grep -qx gemini-3.8-flash-tts "$IZI_CACHE_DIR/gemini-tts-model"' "$wavok"
+GOOGLE_TTS_API_KEY=test-chirp-key python3 "$V/tts.py" --engine chirp --lang ko --voice Kore --text "안녕하세요" --out c.wav >c.json 2>"$T/last.log"
+t "chirp: voice ko-KR-Chirp3-HD-Kore, LINEAR16 → WAV 48k" bash -c 'python3 -c "$0" c.json c.wav chirp && grep -q "ko-KR-Chirp3-HD-Kore" c.json' "$wavok"
+FPT_TTS_API_KEY=test-fpt-key python3 "$V/tts.py" --engine fpt --lang vi --text "Cuối tháng lương tự ra." --out f.wav >f.json 2>"$T/last.log"
+t "fpt: header api_key, đợi file async (404 rồi 200)" python3 -c "$wavok" f.json f.wav fpt
+ELEVENLABS_API_KEY=test-elevenlabs-key python3 "$V/tts.py" --engine elevenlabs --lang en --text "One tap and done." --out e.wav >e.json 2>"$T/last.log"
+t "elevenlabs: xi-api-key, mp3 → WAV 48k" python3 -c "$wavok" e.json e.wav elevenlabs
+GEMINI_API_KEY=SECRET-gem-123456 GOOGLE_TTS_API_KEY=test-chirp-key IZI_GEMINI_BASE=http://127.0.0.1:9 \
+  python3 "$V/tts.py" --lang vi --text "Bấm một cái, xong." --out a.wav >a.json 2>a.err
+t "auto: gemini lỗi mạng → chuyển chirp, ghi tried" py 'import json; j=json.loads(open("a.json").read())
+assert j["engine"]=="chirp" and j["tried"]==["gemini","chirp"] and j["fallback"] is False, j'
+t "không lộ giá trị khoá trong log/stdout" bash -c '! grep -q "SECRET-gem-123456" a.json a.err'
+rm -rf "$IZI_CACHE_DIR/tts"
+t "make-reel với giọng thật (gemini giả lập): tts.engine=gemini, có âm lượng, không cờ edge" bash -c '
+GEMINI_API_KEY=test-gemini-key python3 "$0/make-reel.py" reel.json g/out.mp4 >/dev/null && python3 -c "
+import json; r=json.load(open(\"g/render.json\")); assert r[\"tts\"][\"engine\"]==\"gemini\" and r[\"tts\"][\"voices\"]==[\"Aoede\"], r[\"tts\"]
+assert r[\"loudness_in_lufs\"] is not None and \"edge_tts_fallback\" not in r[\"flags\"], r"' "$V"
+PEXELS_API_KEY=test-pexels-key python3 "$V/broll.py" search --q "coffee" --n 5 --out assets/broll/ >b1.json 2>"$T/last.log"
+t "pexels: lọc min-dur/hướng, chọn file 1080×1920, ghi SOURCES.md" py 'import json,io,os; j=json.loads(open("b1.json").read())
+d=j["downloaded"]; assert [x["file"] for x in d]==["pexels-1001.mp4"] and (d[0]["w"],d[0]["h"])==(1080,1920), j
+s=io.open("assets/SOURCES.md",encoding="utf-8").read(); assert "| pexels-1001.mp4 | pexels | https://www.pexels.com/video/1001/ | Tác Giả A | Pexels License |" in s, s
+assert os.path.getsize("assets/broll/pexels-1001.mp4")>1000'
+PEXELS_API_KEY=test-pexels-key python3 "$V/broll.py" search --q "coffee" --n 5 --out assets/broll/ >b2.json 2>"$T/last.log"
+t "pexels chạy lại: không tải trùng" py 'import json; j=json.loads(open("b2.json").read()); assert j["downloaded"]==[] and j["skipped_existing"]>=1, j'
+PIXABAY_API_KEY=test-pixabay-key python3 "$V/broll.py" search --q "coffee" --provider pixabay --out assets/broll/ >b3.json 2>"$T/last.log"
+t "pixabay: key query, chọn bản medium 1080×1920" py 'import json; j=json.loads(open("b3.json").read()); assert [x["file"] for x in j["downloaded"]]==["pixabay-2001.mp4"] and j["downloaded"][0]["w"]==1080, j'
+t "broll list đọc nguồn" bash -c 'python3 "$0/broll.py" list assets/broll/ | grep -q "pixabay-2001.mp4 .*Pixabay Content License"' "$V"
+GEMINI_API_KEY=test-gemini-key FPT_TTS_API_KEY=test-fpt-key bash "$V/voice-test.sh" vi vt >"$T/last.log" 2>&1
+t "voice-test.sh: engine có khoá × 2 giọng + index.html" bash -c 'ls vt/gemini-Aoede.wav vt/gemini-Puck.wav vt/fpt-banmai.wav vt/fpt-leminh.wav && grep -q "<audio" vt/index.html && grep -q "chirp" vt/index.html'
+kill "$MOCK_PID" 2>/dev/null; wait "$MOCK_PID" 2>/dev/null; MOCK_PID=""
+unset IZI_GEMINI_BASE IZI_CHIRP_BASE IZI_FPT_BASE IZI_ELEVEN_BASE IZI_PEXELS_BASE IZI_PIXABAY_BASE
+
+echo "== screenrec / check-tools / fetch-assets"
+t "screenrec.sh frame trích PNG" bash -c 'bash "$0/screenrec.sh" frame portrait.mp4 1.5 fr.png >/dev/null && python3 -c "from PIL import Image; assert Image.open(\"fr.png\").size==(1080,1920)"' "$V"
+bash "$V/screenrec.sh" stop khong-co.mp4 >"$T/last.log" 2>&1; rc=$?
+[ $rc -eq 2 ] && ok "screenrec.sh stop khi chưa start → exit 2" || bad "screenrec stop chưa start (rc=$rc)"
+GEMINI_API_KEY=SECRET-check-987654 bash "$V/check-tools.sh" mkt/assets >ct.txt 2>&1; rc=$?
+t "check-tools.sh exit 0, in tên khoá có/chưa, không in giá trị" bash -c '[ '"$rc"' -eq 0 ] && grep -q "khoá GEMINI_API_KEY: có" ct.txt && grep -q "khoá PEXELS_API_KEY: chưa" ct.txt && grep -q "^Pillow: ok" ct.txt && ! grep -q SECRET-check ct.txt'
+mkdir -p fa/fonts; for f in BeVietnamPro-ExtraBold.ttf BeVietnamPro-Bold.ttf 'NotoSansKR[wght].ttf' 'NotoSansJP[wght].ttf' 'Inter[opsz,wght].ttf'; do printf x > "fa/fonts/$f"; done
+t "fetch-assets.sh: có rồi thì bỏ qua, ghi LICENSES.md, exit 0" bash -c 'bash "$0/fetch-assets.sh" fa | grep -q "có sẵn 5" && grep -q "SIL OFL 1.1" fa/fonts/LICENSES.md' "$V"
+
+echo "== mạng thật (tuỳ chọn)"
+if python3 -c 'import edge_tts' 2>/dev/null || command -v edge-tts >/dev/null; then
+  if curl -s -o /dev/null --max-time 5 https://speech.platform.bing.com/ 2>/dev/null; then
+    IZI_TTS_DISABLE= python3 "$V/tts.py" --engine edge --lang en --text "One tap and you are done." --out edge.wav >edge.json 2>"$T/last.log"
+    t "tts.py --engine edge (mạng thật)" python3 -c "$wavok" edge.json edge.wav edge
+  else skp "tts.py --engine edge — không có mạng"; fi
+else skp "tts.py --engine edge — chưa cài edge-tts"; fi
+
+echo
+echo "PASS $pass/$n$([ $skip -gt 0 ] && echo " (SKIP $skip)")"
+[ $fail -eq 0 ]
