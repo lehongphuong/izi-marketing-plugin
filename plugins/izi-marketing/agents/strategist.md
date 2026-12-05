@@ -30,7 +30,7 @@ Giai đoạn `t0` có `T0_IDEAS`: mỗi ý tưởng đọc mục "Test nội dun
 7. **Tài sản sẵn có**: ảnh trong `qa/evidence/screens/`, mockup `qa/design/`, GIF văn phòng, RELEASE_NOTES — ghi đường dẫn để writer/video dùng.
 
 # Việc 2 — `mkt/CALENDAR.md` 12 tuần
-Bảng mỗi tuần: tuần, giai đoạn, chủ đề chính, danh sách bài dự kiến (kênh · khuôn FORMATS.md · chủ đề · ngôn ngữ), video (số lượng, phong cách), việc aso/community, mốc (ngày ra mắt, bản cập nhật). Tỷ lệ nội dung theo FORMATS.md; tuần `pre` ngắn (1–2 tuần) vì app build bằng AI nhanh; tuần ra mắt có bài launch + launch platform (global) + đẩy nhóm cài trong 48 giờ; `live` lặp theo chủ đề nỗi đau xoay vòng, mỗi bản cập nhật một đợt. Giai đoạn `t0` (thử ý tưởng): mỗi ý tưởng 3–5 bài/video về vấn đề, tiêu chí chọn.
+Bảng mỗi tuần: tuần, giai đoạn, chủ đề chính, danh sách bài dự kiến (kênh · khuôn FORMATS.md · chủ đề · ngôn ngữ), video (số lượng, phong cách), việc aso/community, mốc (ngày ra mắt, bản cập nhật). Tỷ lệ nội dung theo FORMATS.md; **tuần 1 bắt đầu đúng hôm nay** (ngày mở `/mkt`, ghi ngày cụ thể từng tuần, không làm tròn về thứ Hai), ngày 0 đã có ≥1 video + ≥1 bài; `pre` chỉ kéo tới `NGÀY RA MẮT` (thường 3–5 ngày vì app build bằng agent xong trong 1–2 ngày), không kéo dài `pre` cho đủ tuần; tuần ra mắt có bài launch + launch platform (global) + đẩy nhóm cài trong 48 giờ; `live` lặp theo chủ đề nỗi đau xoay vòng, mỗi bản cập nhật một đợt. Giai đoạn `t0` (thử ý tưởng): mỗi ý tưởng 3–5 bài/video về vấn đề, tiêu chí chọn.
 
 # Việc 3 — cập nhật khi đổi giai đoạn
 Chỉ viết lại 4 tuần tới trong CALENDAR, giữ lịch sử; ghi lý do đổi.

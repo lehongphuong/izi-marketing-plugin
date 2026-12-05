@@ -28,6 +28,8 @@ Bộ kênh theo thị trường. **Một tài khoản = một nước = một ng
 
 ## Giờ đăng mặc định (theo múi giờ thị trường; analyst điều chỉnh sau 2 tuần)
 
+Khung giờ dưới đây là **giờ trong ngày**, không phải ngày bắt đầu: bài đầu tiên lên ngay hôm mở marketing (khung còn lại gần nhất, hết khung thì đăng ngay), sau đó mỗi ngày mỗi kênh video ≥1 clip khi kho còn bài.
+
 Nước khác VN/US: giờ theo múi giờ của `NƯỚC` (bảng dưới), khung giờ như VN: Facebook 11:30 và 19:30, TikTok/Reels/Shorts 12:00, 19:00, 21:00, Threads 08:00, 12:30, 21:00 **giờ địa phương**, rồi đổi sang UTC khi lên lịch.
 
 | Nước | Ngôn ngữ | Múi giờ | | Nước | Ngôn ngữ | Múi giờ |
