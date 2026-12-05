@@ -15,9 +15,12 @@ Bộ kênh theo thị trường. `THỊ TRƯỜNG: both` = app có bản VN và 
 | X (Twitter) | global | build in public dev/indie | 1–3/ngày | thread tiến độ, con số, ảnh UI | 280 ký tự (Premium dài hơn); API trả phí | Post for Me (`x`) |
 | LinkedIn | global (B2B) | nếu app B2B | 2–3/tuần | bài founder, bài học | 3.000 ký tự | Post for Me (`linkedin`) |
 | Reddit | global | cộng đồng ngách | ≤1 bài/tuần/sub, trả lời 5+ thread/tuần | trả lời giúp, "I built…" đúng sub cho phép | luật từng sub, karma tài khoản | **chỉ người thật** (QUEUE.md) |
-| Blog/web app | vn + global | SEO + GEO, đuôi dài | 1–2 bài/tuần | "cách làm X", so sánh, FAQ, trang "app là gì/cho ai" | schema FAQ/SoftwareApplication; link store | dev deploy (repo web) hoặc người thật |
+| Blog/web app | vn + global | SEO + GEO, đuôi dài | 1–2 bài/tuần | "cách làm X", so sánh, FAQ, trang "app là gì/cho ai" | schema FAQ/SoftwareApplication; link store | dev deploy (repo web) hoặc publisher qua Chrome |
+| Blog nền tảng (Naver 블로그, Tistory, Brunch, Medium…) | theo nước | SEO trong nước (Naver ở KR) | 1–2 bài/tuần | bài dài hướng dẫn, so sánh, FAQ | không có API đăng | **publisher qua Chrome** (tài khoản công ty trong profile) |
 | App Store / Google Play | cả hai | ASO | cập nhật listing mỗi 2–4 tuần; trả lời review hằng ngày | screenshot kể chuyện, title + subtitle có từ khoá | iOS: title 30, subtitle 30, keywords 100; Android: title 30, short 80, long 4.000 | aso soạn, **người thật submit** trên console |
 | Launch platform (Product Hunt, Uneed, Peerlist, Show HN, BetaList) | global | ngày ra mắt | 1 lần/app, đăng Tue–Wed | listing + first comment kể lý do làm | mỗi nền tảng một form | **người thật** đăng, agent soạn |
+
+**Ai đăng.** Kênh/tài khoản **của công ty** (page, kênh, blog, group của mình) luôn do agent đăng: Post for Me nếu có API, không thì publisher qua Chrome (`đăng qua Chrome`) khi dự án có `## Quyền tự làm (izi-company)`. "Chỉ người thật" chỉ dành cho nhóm/diễn đàn/카페/subreddit **của người khác**. Kênh chưa có tài khoản ghi `chờ tài khoản` (không ghi "bỏ"): publisher kiểm lại mỗi lượt, có là đăng kho ngay. Từ khoá cột Trạng thái: TRACKER.md mục `mkt/CHANNELS.md`.
 
 ## Giờ đăng mặc định (theo múi giờ thị trường; analyst điều chỉnh sau 2 tuần)
 
