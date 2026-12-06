@@ -16,7 +16,7 @@ Dùng:
 - Khoá đọc từ env, không có thì từ .env ở thư mục hiện tại hoặc thư mục cha gần nhất (dòng KEY=value). Không bao giờ in giá trị khoá.
 - Kết quả cache theo (engine, giọng, style, rate, ngôn ngữ, câu) ở ~/.cache/izi-mkt/tts/ (đổi bằng env IZI_CACHE_DIR) để khỏi tốn quota khi dựng lại.
 - Exit: 0 ok · 1 mọi engine lỗi · 2 sai tham số · 3 chọn engine cụ thể mà thiếu khoá.
-Env phụ: GEMINI_TTS_MODEL, ELEVENLABS_MODEL (mặc định eleven_v3), ELEVENLABS_VOICE_ID, IZI_TTS_DISABLE=edge,… (tắt engine);
+Env phụ: GEMINI_TTS_MODEL, ELEVENLABS_MODEL (mặc định eleven_v3), ELEVENLABS_VOICE_ID, IZI_TTS_DISABLE=edge,… (tắt engine); IZI_TTS_ORDER=gemini,chirp,elevenlabs (thứ tự riêng của auto, engine không có trong danh sách thì không dùng) — cả hai đọc từ env hoặc .env;
 IZI_*_BASE để trỏ API sang máy giả lập khi test.
 """
 import argparse, base64, hashlib, json, os, re, shutil, struct, subprocess, sys, tempfile, time, urllib.error, urllib.request, wave
@@ -33,7 +33,10 @@ GEMINI_NAMES = ["Zephyr", "Puck", "Charon", "Kore", "Fenrir", "Leda", "Orus", "A
                 "Gacrux", "Pulcherrima", "Achird", "Zubenelgenubi", "Vindemiatrix", "Sadachbia", "Sadaltager", "Sulafat"]
 VOICES = {
     "gemini": {"vi": ["Aoede", "Puck"], "ko": ["Kore", "Charon"], "en": ["Achird", "Leda"], "ja": ["Leda", "Puck"], "hi": ["Kore", "Puck"]},
-    "chirp": {l: [f"{LANGS[l]}-Chirp3-HD-{n}" for n in ("Aoede", "Puck")] for l in LANGS},
+    # Chirp 3 HD dùng chung tên giọng với Gemini → lùi engine vẫn giữ đúng giọng thương hiệu.
+    "chirp": {"vi": ["vi-VN-Chirp3-HD-Aoede", "vi-VN-Chirp3-HD-Puck"], "ko": ["ko-KR-Chirp3-HD-Kore", "ko-KR-Chirp3-HD-Charon"],
+              "en": ["en-US-Chirp3-HD-Achird", "en-US-Chirp3-HD-Leda"], "ja": ["ja-JP-Chirp3-HD-Leda", "ja-JP-Chirp3-HD-Puck"],
+              "hi": ["hi-IN-Chirp3-HD-Kore", "hi-IN-Chirp3-HD-Puck"]},
     "fpt": {"vi": ["banmai", "leminh", "lannhi", "linhsan", "thuminh", "myan", "giahuy"]},
     # ElevenLabs: voice_id (giọng premade đa ngôn ngữ); đổi bằng env ELEVENLABS_VOICE_ID hoặc --voice.
     "elevenlabs": {l: ["21m00Tcm4TlvDq8ikWAM", "pNInz6obpgDQGcFmaJgB"] for l in LANGS},
@@ -329,7 +332,7 @@ IMPL = {"gemini": _gemini, "chirp": _chirp, "fpt": _fpt, "elevenlabs": _elevenla
 
 def engine_status(engine, lang):
     """(dùng được?, lý do nếu không)."""
-    if engine in [x.strip() for x in os.environ.get("IZI_TTS_DISABLE", "").split(",")]: return False, "tắt bằng IZI_TTS_DISABLE"
+    if engine in [x.strip() for x in (get_key("IZI_TTS_DISABLE") or "").split(",")]: return False, "tắt bằng IZI_TTS_DISABLE"
     if lang not in ENGINE_LANGS[engine]: return False, f"không hỗ trợ ngôn ngữ {lang}"
     if KEYS[engine] and not get_key(KEYS[engine]): return False, f"thiếu {KEYS[engine]}"
     if engine == "edge" and not (shutil.which("edge-tts") or _has_edge_module()): return False, "chưa cài edge-tts (pip3 install edge-tts)"
@@ -338,7 +341,8 @@ def engine_status(engine, lang):
 def plan(lang, engine="auto"):
     """Danh sách engine sẽ thử theo thứ tự cho yêu cầu này."""
     if engine and engine != "auto": return [engine]
-    return [e for e in ENGINES if engine_status(e, lang)[0]]
+    order = [x.strip() for x in (get_key("IZI_TTS_ORDER") or "").split(",") if x.strip() in ENGINES] or ENGINES
+    return [e for e in order if engine_status(e, lang)[0]]
 
 def synth_one(engine, text, lang, out, voice="", style="", rate=1.0):
     """Đọc bằng đúng một engine → out (WAV 48k mono). Trả dict; lỗi → TTSError. Có cache."""
