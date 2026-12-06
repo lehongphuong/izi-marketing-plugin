@@ -1,0 +1,7 @@
+{"kind": "episode", "id": "F-002", "series": "Phim thử", "n": 2, "lang": "vi",
+ "size": [1080, 1920], "fps": 24, "duration": 42.3, "lufs": -14.0, "has_audio": true,
+ "silent_lines": [], "readcheck": "ok", "stt": {"checked": true, "lines": 2, "missed": []},
+ "tts": {"engine": "gemini", "model": "gemini-3.8-flash-tts", "models": {"gemini-3.8-flash-tts": 2}, "fallback_lines": [], "voices": {"aa": "Aoede", "bb": "Puck"}},
+ "recap": [0.0, 1.8], "cliff_t": 7.5, "black": [10.2, 10.6], "stamp_t": 10.6,
+ "images": {"library": ["bg_room", "aa_normal", "bb_normal"], "new": []}, "missing_glyphs": [],
+ "ai_generated": true, "flags": []}

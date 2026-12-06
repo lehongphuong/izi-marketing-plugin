@@ -3,6 +3,8 @@
 
 Dùng: python3 mock_api.py <port-file> <file.mp3> <file.mp4>   → ghi cổng vào <port-file>, chạy tới khi bị kill.
 Kiểm header/khoá như API thật (khoá giả: test-<engine>-key) và định dạng body; ghi nhật ký request vào <port-file>.log.
+Gemini generateContent: ghi body từng request vào <port-file>.bodies (một dòng JSON {"model","body"}); model gemini-3.8-flash-tts và
+ok-model trả audio; quota-model trả 429 hết hạn mức ngày (PerDay, kèm retryDelay như API thật); model khác 404.
 """
 import base64, io, json, math, os, struct, sys, threading, wave
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -10,6 +12,14 @@ from urllib.parse import parse_qs, urlparse
 
 PORT_FILE, MP3, MP4 = sys.argv[1], sys.argv[2], sys.argv[3]
 LOG = PORT_FILE + ".log"
+BODIES = PORT_FILE + ".bodies"
+TTS_OK = ("gemini-3.8-flash-tts", "ok-model")
+QUOTA_DAY = {"error": {"code": 429, "status": "RESOURCE_EXHAUSTED",
+                       "message": "You exceeded your current quota. Quota exceeded for metric: generativelanguage.googleapis.com/generate_requests_per_model_per_day, limit: 100",
+                       "details": [{"@type": "type.googleapis.com/google.rpc.QuotaFailure",
+                                    "violations": [{"quotaMetric": "generativelanguage.googleapis.com/generate_requests_per_model_per_day",
+                                                    "quotaId": "GenerateRequestsPerDayPerProjectPerModel"}]},
+                                   {"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": "37s"}]}}
 FPT_HITS = {}
 LOCK = threading.Lock()
 
@@ -79,8 +89,11 @@ class H(BaseHTTPRequestHandler):
         if u.path.startswith("/v1beta/models/") and u.path.endswith(":generateContent"):
             self._log(u.path.split("/")[-1])
             if self.headers.get("x-goog-api-key") != "test-gemini-key": return self._send(403, {"error": {"message": "API key not valid"}})
-            if "gemini-3.8-flash-tts" not in u.path: return self._send(404, {"error": {"message": "model not found"}})
+            model = u.path.split("/")[-1].split(":")[0]
             j = json.loads(raw)
+            with LOCK, open(BODIES, "a") as f: f.write(json.dumps({"model": model, "body": j}, ensure_ascii=False) + "\n")
+            if model == "quota-model": return self._send(429, QUOTA_DAY)
+            if model not in TTS_OK: return self._send(404, {"error": {"message": "model not found"}})
             gc = j.get("generationConfig", {})
             if gc.get("responseModalities") != ["AUDIO"] or not gc["speechConfig"]["voiceConfig"]["prebuiltVoiceConfig"].get("voiceName"):
                 return self._send(400, {"error": {"message": "bad request body"}})

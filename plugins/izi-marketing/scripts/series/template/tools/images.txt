@@ -1,0 +1,7 @@
+# <name in the film> <raw name in the library (or a path like src/x.png, relative to the episode)> [prep.py options]
+# --key: pure-green chroma key → cut-out (figures) · --width: display width (dots print at screen size) · --cell: dot period (7; flashback 11)
+# --noacc: no spot colour at all · --crop x0,y0,x1,y1 · --hi/--lo: thresholds. The name "recap" = last episode's cliffhanger drawing.
+recap      bg_room    --width 1100 --cell 7 --hi .9
+bg_room    bg_room    --width 1100 --cell 7 --hi .9
+aa_normal  aa_normal  --key --width 900 --cell 7
+bb_normal  bb_normal  --key --width 900 --cell 7
