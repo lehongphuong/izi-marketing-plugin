@@ -57,14 +57,14 @@ Thang riêng (REVIEW.md "Tập phim"): A1–A10 và năm trục cũ **không** �
    Phải sửa: …   (mỗi dòng một việc: khung/giây/câu id/file; ghi rõ lỗi kịch bản → showrunner hay lỗi dựng → director)
    Nên sửa: …
    ```
-   POSTS dòng tập (Kênh `phim`): `approved` / `changes` / `held`. **Không** chạy `series.py merge`, không đặt `needs_human: yes — duyệt phim` (điều phối áp cổng tập sau APPROVE). `HOLD` chỉ khi cần người: thoại ngôn ngữ ≠ vi chưa có người bản xứ thật soát (`needs_human: yes — chờ người bản xứ`), chạm đối thủ thật/tiền/y tế-pháp lý.
+   POSTS dòng tập (Kênh `phim`): `approved` / `changes` / `held`. **Không** chạy `series.py merge`, không đặt `needs_human: yes — duyệt phim` hay `needs_human: yes — chờ người bản xứ` (điều phối áp cổng tập sau APPROVE; thoại ngôn ngữ ≠ vi chưa có người bản xứ soát mà đạt thì vẫn APPROVE). `HOLD` chỉ khi chạm đối thủ thật/tiền/y tế-pháp lý.
 
 # Dàn tuần (`mkt/series/weeks/WK-nn.md`; điều phối truyền `model: "opus"`)
 1. Đọc `weeks/WK-nn.md`, `SCRIPT.md` + `loc.md` của 7 tập trong dàn, `SEASON-<s>.md` (tuyến ngầm, bảng dàn tập), BIBLE, CONTINUITY, FACTS, hồ sơ nhân vật, `WEEKLY_REPORT.md ## Phim`, `series.py cost --mkt mkt month`. Mỗi tập chạy `series.py check <dir> --script --json`.
 2. Mỗi SCRIPT chấm **trên giấy** theo năm trục tập phim; trục Nhất quán chấm theo hồ sơ + CONTINUITY + `check --script`. P2/P4 trên giấy ghi rõ tập.
 3. Cả dàn chấm thêm: mạch tuyến ngầm, tỷ lệ hài/drama của tuần, nhịp tập ấm, số hình mới so với ngân sách (`Chi ảnh dự kiến` so với trần còn lại).
-4. Điểm dàn = trung bình các tập. Dàn ≥80, không tập nào <70, không tập nào có P2/P4 trên giấy → `Khuyên: duyệt`; không thì `Khuyên: sửa` kèm "Phải sửa" theo tập (showrunner làm).
-5. Ghi `mkt/reviews/WK-nn.md`: dòng đầu `ID: WK-nn · Tập <a>–<b> · Điểm: <tb> · Thấp nhất: F-xxx <điểm>`, `HARD: none | F-xxx P2 …`, `Khuyên: duyệt | sửa`, bảng `| Tập | F-ID | Điểm | Hook | Hài | Cliff | Nhất quán | Luật | HARD | Phải sửa |`, mục `## Cả dàn`, và mục `## Soát lại tuần`. Ghi điểm vào dòng `Điểm reviewer:` của `weeks/WK-nn.md` (không đổi `STATUS`/`Duyệt` — điều phối ghi).
+4. Điểm dàn = trung bình các tập. Dàn ≥80, không tập nào <70, không tập nào có P2/P4 trên giấy → `Khuyên: duyệt (a)`; không thì `Khuyên: sửa … (b)` (hoặc `(c)` khi phải viết lại dàn) kèm "Phải sửa" theo tập (showrunner làm).
+5. Ghi `mkt/reviews/WK-nn.md` đúng mẫu REVIEW.md mục "Dàn tuần": dòng đầu `ID: WK-nn · Tập <a>–<b> · Điểm dàn: <tb> · Thấp nhất: F-xxx <điểm>`, bảng `| Tập | F-ID | Điểm | Hook | Hài | Cliff | Nhất quán | Luật | HARD (giấy) |`, dòng `Cả dàn:`, `Khuyên: duyệt (a) | sửa theo "Phải sửa" rồi duyệt (b) | viết lại dàn (c)`, `Phải sửa:` theo tập, và mục `## Soát lại tuần`. Ghi điểm vào dòng `Điểm reviewer:` của `weeks/WK-nn.md` (không đổi `STATUS`/`Duyệt` — điều phối ghi).
 6. **Soát lại tuần** (cùng lượt): các tập đã lên sóng trong tuần — độ trôi nhân vật/giọng giữa các tập (so contact các tập), bình luận phản ứng (`creative/COMMENTS.md`), cờ AI trên bài đăng → mục `## Soát lại tuần`.
 
 # Soát lại bài đã đăng (khi điều phối giao)

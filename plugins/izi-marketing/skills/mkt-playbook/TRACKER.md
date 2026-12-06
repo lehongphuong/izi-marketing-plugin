@@ -58,7 +58,7 @@ Ví dụ: `chờ tài khoản — Naver cần xác minh SĐT KR (H-016 mục 3);
 - Chế độ series: tập phim `F-001` … = **số tập tích luỹ của series** (3 chữ số, tăng liên tục qua các mùa, không cấp theo POSTS — `series.py new --n <n>` tạo); dàn tuần `WK-01` … (WK-01 = tập 1–7, WK-02 = 8–14, đánh số liên tục qua các mùa); phim đinh lemo-opuscar `L-001` … (số lớn nhất trong `videos/L-*` + 1). Mỗi app một series.
 - Trạng thái bài (cột `status` trong POSTS.md): `idea` → `draft` → `review` → `approved` → `scheduled` → `published` → `measured`; nhánh phụ: `changes` (reviewer trả), `rejected` (người dùng từ chối hoặc trượt 2 vòng review, ghi lý do), `failed` (đăng lỗi), `held` (chờ người: giá, đối thủ, tiền).
 - Bài dừng theo lệnh của anh/người dùng (vd dừng video kiểu cũ chưa đăng): ô Status ghi `rejected — dừng <YYYY-MM-DD> theo lệnh anh` (từ khoá trước, ghi chú sau ` — `), thêm một dòng Nhật ký trong file bài; bài đã `scheduled` thì publisher huỷ lịch trước. Publisher **không bao giờ đăng** bài `rejected`.
-- Tập phim đi cùng chuỗi trạng thái: dàn `WK-nn` được duyệt → dòng POSTS `draft`; director xong → `review`; reviewer APPROVE → `approved`; publisher lên lịch → `scheduled` → `published`. Dàn tuần có trạng thái riêng ở dòng `STATUS: draft | review | approved | changes` của `weeks/WK-nn.md` (không vào POSTS). `/mkt reject F-xxx` → `rejected`, làm lại **cùng F-ID** rồi quay về `review` (ngoại lệ duy nhất của luật "không dùng lại ID").
+- Tập phim đi cùng chuỗi trạng thái: dàn `WK-nn` được duyệt → điều phối thêm dòng POSTS `draft` cho từng tập; director xong → `review`; reviewer APPROVE → `approved`; publisher lên lịch → `scheduled` → `published`. Dàn tuần có trạng thái riêng ở dòng `STATUS: draft | review | approved | changes` của `weeks/WK-nn.md` (không vào POSTS). `/mkt reject F-xxx` → `rejected`, làm lại **cùng F-ID** rồi quay về `review` (ngoại lệ duy nhất của luật "không dùng lại ID").
 - Chế độ duyệt (`REVIEW_MODE` trong STATE): `review-all` = approved vẫn chờ người gõ `/mkt approve`; `auto` = reviewer APPROVE là publisher đăng, trừ bài có cờ `needs_human: yes` (chạm giá/khuyến mãi, so sánh đối thủ bằng tên, chi tiền, nội dung y tế/tài chính/pháp lý).
 
 ## `POSTS.md`
@@ -78,8 +78,8 @@ Video: cột `Định dạng` ghi `video <khuôn>` (vd `video V2`) để analyst
 ```
 - `Kênh` = `phim`; `Định dạng` = `phim S<s>E<e>` (mùa, tập trong mùa); `Chủ đề` = tên tập; `Tuần` = `WK-nn` của dàn.
 - `Đăng lúc` = `SERIES_SLOT` của ngày lên sóng (giờ địa phương `NƯỚC`); thời điểm thật nằm ở đây, `episode.json.air` chỉ là dự kiến.
-- `Link` = `<kênh>:<url>` từng kênh video đã đăng, cách nhau ` · `; kênh lỗi ghi `<kênh>:failed` (publisher thử lại đúng kênh đó, không đăng lại kênh đã lên). Status `published` khi ≥1 kênh đã lên. App chưa có kênh video `đã nối`: Status giữ `approved`, Link trống, publisher báo `chờ kênh`.
-- `needs_human` = `no` | `yes — duyệt phim` (tuần phim 1–2, điều phối đặt) | `yes — chờ người bản xứ` | `yes (<lý do>)`. `/mkt approve F-xxx` đổi thành `no`.
+- `Link` = `<kênh>:<url>` từng kênh video đã đăng, cách nhau ` · `; kênh lỗi ghi `<kênh>:failed` (publisher thử lại đúng kênh đó, không đăng lại kênh đã lên). Status `published` khi mọi kênh đã có URL hoặc `failed` và ≥1 kênh đã lên (mọi kênh `failed` → `failed`). App chưa có kênh video `đã nối`: Status giữ `approved`, Link trống, publisher báo `chờ kênh`.
+- `needs_human` = `no` | `yes — duyệt phim` (tuần phim 1–2, điều phối đặt) | `yes — chờ người bản xứ` (điều phối đặt ở cổng tập, Status vẫn `approved`) | `yes (<lý do>)`. `/mkt approve F-xxx` đổi thành `no`.
 
 ## `posts/P-xxx-<slug>.md`
 
@@ -331,8 +331,9 @@ Tín hiệu chế độ series (SERIES.md; đúng chính tả dưới đây):
 |---|---|---|
 | `NEED_CASTING: <id>` | director, `series.py check` | SCRIPT có nhân vật chưa có hồ sơ → giao showrunner `cast <id>`; director không dựng tập đó |
 | `CASTING: <id> xong \| chờ (<lý do>) \| none` | showrunner | casting xong thì mở lại tập đang chờ |
+| `NEED_LOC: F-xxx L1` · `NEED_LOC: F-xxx caption` | director | thiếu VERDICT L1 → `localizer` L1 tập đó rồi giao lại director · dựng xong → `localizer` L2 → reviewer |
 | `TTS_QUOTA: <model> <còn>/<limit> mở lại <HH:MM>` | director | hết hạn mức Gemini TTS của khoá → không giao tập khác trên cùng khoá tới tick sau giờ mở lại |
-| `BUDGET_OVER: <₫>` | director, showrunner (`series.py cost check` exit 5) | ảnh tháng vượt `IMG_BUDGET_MONTH` → QUYẾT (G5) nâng trần · dự phòng dựng bằng kho, 0 hình mới |
+| `BUDGET_OVER: tháng <m> ₫<đã + chờ + dự kiến> > ₫<trần>` | director, showrunner (`series.py cost check` / `batch.py submit` exit 5 in đúng dòng này) | ảnh tháng vượt `IMG_BUDGET_MONTH` → QUYẾT (G5) nâng trần · dự phòng dựng bằng kho, 0 hình mới |
 | `FALLBACK_LINES: F-xxx <id…>` | director | câu đọc bằng model phụ (chỉ tập đệm) → giao director đọc lại bằng model chính trước cửa sổ 24 h (còn trong 24 h = P6) |
 | `WK_READY: WK-nn` | showrunner | dàn tuần viết xong → localizer L1 → reviewer opus → cổng dàn |
 | `SEASON_NEW: S<s>` | showrunner | có mùa mới → luôn chờ anh duyệt |

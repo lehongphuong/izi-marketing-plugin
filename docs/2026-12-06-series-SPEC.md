@@ -68,7 +68,7 @@ Tốc độ đo được: 25–45 phút một tập khi không có nhân vật m
 | ID mới | `F-xxx` tập phim · `WK-nn` dàn tuần · `L-xxx` phim đinh lemo-opuscar cho store/landing (trước đây dùng `F-xxx`, nay đổi để không trùng) |
 | Định dạng POSTS | `phim S<s>E<e>` (vd `phim S1E7`), Kênh `phim` (một dòng/tập, §4.9) |
 | Trượt cứng tập phim | `P1`–`P8` (§8.2) |
-| Tín hiệu báo cáo mới | `NEED_CASTING: <id>` · `TTS_QUOTA: <model> <còn>/<limit> mở lại <HH:MM>` · `BUDGET_OVER: <₫>` · `FALLBACK_LINES: F-xxx <id…>` · `WK_READY: WK-nn` · `SEASON_NEW: S<s>` · `SCRIPTS: <n>` · `SLOT_SHIFT: F-xxx → <ngày>` · `SLOT: <HH:MM>` · `SERIES_DECISION: …` (§12.6) |
+| Tín hiệu báo cáo mới | `NEED_CASTING: <id>` · `CASTING: <id> xong\|chờ` · `NEED_LOC: F-xxx L1\|caption` · `TTS_QUOTA: <model> <còn>/<limit> mở lại <HH:MM>` · `BUDGET_OVER: tháng <m> ₫<đã + chờ + dự kiến> > ₫<trần>` (§7.8) · `FALLBACK_LINES: F-xxx <id…>` · `WK_READY: WK-nn` · `SEASON_NEW: S<s>` · `SCRIPTS: <n>` · `SLOT_SHIFT: F-xxx → <ngày>` · `SLOT: <HH:MM>` · `SERIES_DECISION: …` (§12.6) |
 | Lệnh `/mkt` mới | `series on\|off` · `slot <HH:MM>` · `budget <₫>` · `human-until WK-nn\|none` · `approve WK-nn` / `reject WK-nn "<lý do>"` · `approve F-xxx…` / `reject F-xxx "<lý do>"` (dùng lại approve/reject) |
 | Lệnh `/mkt-setup` mới | `/mkt-setup series init [--adopt] [title=…] [hashtag=…]` |
 
@@ -109,7 +109,7 @@ Mặc định theo ngôn ngữ (`series.py init --lang`):
 | ko | Noto Serif KR 900 · Black Han Sans · Black Han Sans · Noto Sans KR 900 · Gaegu | `{TITLE} · {n}화` · `{n}화` · `{n}화 · {title}` · `{k}년 전` | cjk 7 |
 | ja | Noto Serif JP 900 · Dela Gothic One · Dela Gothic One · Noto Sans JP 900 · Yomogi | `{TITLE} · 第{n}話` · `第{n}話` · `第{n}話 · {title}` · `{k}年前` | cjk 6 |
 
-`stamp` mọi ngôn ngữ: `{TITLE}|#{n}`. `accent`, `title`, `sign`, `app_names`, `hashtag` không có mặc định; init bắt buộc nhận cờ hoặc lấy từ `Trả lời sẵn`.
+`stamp` mọi ngôn ngữ: `{TITLE}|#{n}`. `accent`, `title`, `sign`, `app_names`, `hashtag` không có mặc định; init bắt buộc nhận `--accent`, `--sign`, `--app-names` (cờ hoặc `Trả lời sẵn`); `--title`/`--hashtag` để trống được (JSON `todo`, showrunner đặt ở bootstrap — §13).
 
 ### 3.2 `BIBLE.md` (showrunner)
 Mục bắt buộc, theo đúng thứ tự (mẫu: BIBLE của Vào Ca):
@@ -351,7 +351,7 @@ Mã thoát chung: `0` ok · `2` sai tham số · `5` vượt trần ảnh · `6`
 
 | Lệnh | Việc |
 |---|---|
-| `init --mkt mkt --title T --hashtag H --sign S --app-names "A,B" --lang vi\|ko\|ja --country vn --accent "#RRGGBB" [--adopt]` | Tạo `mkt/series/` theo §3 kèm khung BIBLE/SEASON-1/CONTINUITY (tiêu đề + mục trống), `FACTS.tsv` (chỉ header), `COST.md` (có marker), `library/INDEX.md` (khung), `library/prompts/_suffix.txt` (chép `library/style_suffix.txt` nếu chưa có), `weeks/`, `casting/`, `voice-cast/`. Chế độ `--adopt`: **không ghi đè** file đã có, chỉ thêm `SERIES.json`, `FACTS.tsv`, `weeks/`, `casting/` và marker COST. In JSON tóm tắt |
+| `init --mkt mkt [--title T] [--hashtag H] --sign S --app-names "A,B" --lang vi\|ko\|ja --country vn --accent "#RRGGBB" [--adopt]` | Tạo `mkt/series/` theo §3 kèm khung BIBLE/SEASON-1/CONTINUITY (tiêu đề + mục trống), `FACTS.tsv` (chỉ header), `COST.md` (có marker), `library/INDEX.md` (khung), `library/prompts/_suffix.txt` (chép `library/style_suffix.txt` nếu chưa có), `weeks/`, `casting/`, `voice-cast/`. Chế độ `--adopt`: **không ghi đè** file đã có, chỉ thêm `SERIES.json`, `FACTS.tsv`, `weeks/`, `casting/` và marker COST. In JSON tóm tắt |
 | `new --mkt mkt --n 7 --slug doi-ca --title "Đổi ca" [--next-title …] [--wk WK-01] [--air ISO]` | Tạo `videos/F-007-doi-ca/` + `episode.json` + `SCRIPT.md` khung (§4.2). Thư mục đã có thì chỉ cập nhật `episode.json` |
 | `scaffold <dir> [--force-engine]` | Chép `template/` vào thư mục tập; không ghi đè file đã có. `--force-engine` chỉ ghi đè `kit.js`, `index.html`, `CREDITS`, `tools/*` (không bao giờ ghi đè `film.js`, `mix.py`, `tools/beats.py`, `tools/images.txt`, `build.sh`). Làm mới `episode.json.series` |
 | `check <dir> [--script] [--air ISO] [--json]` | Kiểm tự động §7.5. `--script` chỉ kiểm SCRIPT (showrunner dùng trước khi duyệt). Có trượt cứng → exit 6 |

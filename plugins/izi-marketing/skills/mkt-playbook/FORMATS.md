@@ -1,6 +1,6 @@
 # FORMATS — tỷ lệ content, khuôn video V1–V10, hook, cụm "văn AI" cấm (strategist, creative, writer, video, localizer, reviewer đọc)
 
-**Chế độ series** (`SERIES: on` trong STATE, từ 0.5.0): video chính của mỗi app trên kênh video MXH là **một tập phim manga lồng tiếng mỗi ngày** — showrunner viết, director dựng, định dạng ở **SERIES.md**, chấm theo REVIEW.md mục Tập phim (P1–P8). Mọi thứ dưới đây về khuôn V1–V10, brief, make-reel vẫn đúng nhưng chỉ cho make-reel ngoài MXH (store, landing, website, quay màn hình app) khi CALENDAR ghi việc. `SERIES: off` → như cũ.
+**Chế độ series** (`SERIES: on` trong STATE, từ 0.5.0): video chính của mỗi app trên kênh video MXH là **một tập phim manga lồng tiếng mỗi ngày** — showrunner viết, director dựng, định dạng ở **SERIES.md**, chấm theo REVIEW.md mục Tập phim (P1–P8). Mọi thứ dưới đây về khuôn V1–V10, brief, make-reel vẫn đúng nhưng chỉ cho make-reel ngoài MXH (store, landing, website, quay màn hình app) khi CALENDAR ghi việc. `SERIES` khác `on` (`off`, `init`) → như cũ.
 
 Mục tiêu: người xem **không nhìn ra AI**, dừng lướt, gửi cho bạn. Mọi video bắt đầu từ `brief.md` của `creative` (mẫu trong TRACKER.md) và tham chiếu ít nhất một video thật đang thắng (`SW-xxx` trong `mkt/swipe/SWIPE.md`).
 
@@ -113,7 +113,7 @@ Nguồn hình ghi theo đúng cú pháp shot list của brief: `screenrec` (quay
 
 ### V10 — Series nhân vật
 
-> **`SERIES: on`** → series nhân vật trên MXH là **phim nhiều tập** (SERIES.md): sổ phim `mkt/series/`, tập `F-xxx`, showrunner + director; không dựng V10 bằng make-reel. Phần dưới chỉ còn cho `SERIES: off`.
+> **`SERIES: on`** → series nhân vật trên MXH là **phim nhiều tập** (SERIES.md): sổ phim `mkt/series/`, tập `F-xxx`, showrunner + director; không dựng V10 bằng make-reel. Phần dưới chỉ còn cho `SERIES` khác `on`.
 - **Là gì**: một tập của series cố định (mục Series & nhân vật): cùng tên series, cùng nhân vật, cùng giọng, số tập trên frame 0 và dòng 1 caption. Mỗi tập một tình huống. Giọng nhân vật: chép map giọng của series trong STRATEGY vào `voices` của reel, mỗi cảnh có lời ghi `"voice": {"role": "<vai>"}` (cú pháp: mục Series & nhân vật).
 - **Cảnh**: 0–1,5s tên series + số tập + câu tình huống · thân theo một khuôn V1–V9 bất kỳ (ghi trong brief) · cuối câu cửa miệng cố định của nhân vật.
 - **Nguồn**: như khuôn gốc của tập.
@@ -124,7 +124,7 @@ Nguồn hình ghi theo đúng cú pháp shot list của brief: `screenrec` (quay
 
 ## Series & nhân vật
 
-- **`SERIES: on` → series phim là nguồn duy nhất của nhân vật và giọng**: nhân vật, ngoại hình, trang phục khoá, câu cửa miệng ở `mkt/series/characters/<id>.md`; giọng Gemini khoá ở dòng `Giọng: gemini/<tên>` của hồ sơ (không edge-tts, không `--style` — thẻ cảm xúc inline `[…]`); tên phim, hashtag, luật drama ở `mkt/series/BIBLE.md` + `SERIES.json`. STRATEGY `## Series` chỉ trỏ về BIBLE (showrunner là chủ). Make-reel còn lại (store/landing) muốn dùng nhân vật thì chép giọng từ hồ sơ vào map `voices`, không đặt giọng mới. Các gạch đầu dòng dưới áp cho `SERIES: off`.
+- **`SERIES: on` → series phim là nguồn duy nhất của nhân vật và giọng**: nhân vật, ngoại hình, trang phục khoá, câu cửa miệng ở `mkt/series/characters/<id>.md`; giọng Gemini khoá ở dòng `Giọng: gemini/<tên>` của hồ sơ (không edge-tts, không `--style` — thẻ cảm xúc inline `[…]`); tên phim, hashtag, luật drama ở `mkt/series/BIBLE.md` + `SERIES.json`. STRATEGY `## Series` chỉ trỏ về BIBLE (showrunner là chủ). Make-reel còn lại (store/landing) muốn dùng nhân vật thì chép giọng từ hồ sơ vào map `voices`, không đặt giọng mới. Các gạch đầu dòng dưới áp cho `SERIES` khác `on`.
 - Mỗi app có **≥1 series có tên** + nhân vật/giọng cố định, ghi trong `mkt/STRATEGY.md` (tên series, nhân vật ≤2, tính cách 1 dòng, giọng + style TTS, câu mở/câu cửa miệng, hashtag series). Ví dụ: Vào Ca — "Chuyện làm ca #n" (chị chủ quán + bạn part-time); Geomsu — "N3 1분 퀴즈 #n" (giọng 쌤 cố định).
 - **Giọng theo vai** (cú pháp `reel.json`, mục chuẩn — agent dẫn về đây): engine chọn **chung cả reel** (`auto` có thể lùi engine), nên mỗi vai ghi một tên giọng cho **từng engine** trong map `voices` của reel:
   ```json

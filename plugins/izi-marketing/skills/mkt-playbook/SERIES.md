@@ -329,7 +329,7 @@ Tốc độ đo được: 25–45 phút một tập khi không có nhân vật m
 - Chủ nhật theo giờ địa phương và `scripted_ahead ≤ 7`: viết các tập chưa có SCRIPT của dàn đang dở, rồi viết trọn dàn kế tiếp.
 - Ngày khác mà `scripted_ahead < 4`: chạy ngay, cũng theo cách đó.
 
-Trình tự: showrunner `week` (WK + `series.py new` ×7 + SCRIPT + `check --script`) → casting nếu có nhân vật mới → localizer L1 cả lô → reviewer (`model: "opus"`) chấm dàn → cổng dàn → `STATUS: approved`, tập vào POSTS `draft`. **Dàn chưa duyệt thì director không dựng tập của dàn đó.** Showrunner được sửa SCRIPT của tập chưa dựng khi `WEEKLY_REPORT ## Phim` yêu cầu; sửa xong chạy lại L1 cho tập đó.
+Trình tự: showrunner `week` (WK + `series.py new` ×7 + SCRIPT + `check --script`) → casting nếu có nhân vật mới → localizer L1 cả lô → reviewer (`model: "opus"`) chấm dàn → cổng dàn → `STATUS: approved`, điều phối thêm mỗi tập một dòng POSTS `draft`. **Dàn chưa duyệt thì director không dựng tập của dàn đó.** Showrunner được sửa SCRIPT của tập chưa dựng khi `WEEKLY_REPORT ## Phim` yêu cầu; sửa xong chạy lại L1 cho tập đó.
 
 ### 5.2 Cổng duyệt
 | Cái cần duyệt | Ai duyệt |
@@ -409,7 +409,7 @@ Rút từ kho thật của series đầu tiên (2026-12):
 
 ## 10. App chưa có kênh · tập bị loại · lùi lịch
 
-- **Chưa có kênh video `đã nối`**: tập vẫn qua director → localizer → reviewer → `approved`. Publisher để nguyên và báo `chờ kênh`. Đệm tối đa 3 tập. Kênh mở thì đăng từ tập nhỏ nhất, 1 tập/ngày lúc `SERIES_SLOT`. Thoại ngôn ngữ khác vi mà chưa có người bản xứ thật soát thì `needs_human: yes — chờ người bản xứ`.
+- **Chưa có kênh video `đã nối`**: tập vẫn qua director → localizer → reviewer → `approved`. Publisher để nguyên và báo `chờ kênh`. Đệm tối đa 3 tập. Kênh mở thì đăng từ tập nhỏ nhất, 1 tập/ngày lúc `SERIES_SLOT`. Thoại ngôn ngữ khác vi mà chưa có người bản xứ thật soát thì reviewer vẫn chấm và APPROVE nếu đạt; điều phối đặt `needs_human: yes — chờ người bản xứ` ở cổng tập (tập giữ `approved`, đã merge).
 - **`/mkt reject F-xxx "<lý do>"`**: POSTS `rejected` (đã lên lịch thì publisher huỷ). Lỗi kịch bản → showrunner `fix F-xxx`; lỗi dựng → director. Làm lại **cùng F-ID**, xong quay về `review`.
 - **Lùi lịch**: tới giờ đăng mà tập kế tiếp chưa `approved` (hoặc chưa được anh duyệt) thì slot đó trống. Publisher dời mọi tập đã lên lịch sau đó +1 ngày và báo `SLOT_SHIFT: F-xxx → <ngày>`. Không đăng bù hai tập một ngày, không đăng tập sau trước tập trước.
 
@@ -422,7 +422,7 @@ Mã thoát chung: `0` ok · `2` sai tham số · `5` vượt trần ảnh · `6`
 
 | Lệnh | Việc |
 |---|---|
-| `init --mkt mkt --title T --hashtag H --sign S --app-names "A,B" --lang vi\|ko\|ja --country vn --accent "#RRGGBB" [--adopt]` | Tạo `mkt/series/` (khung BIBLE/SEASON-1/CONTINUITY, `FACTS.tsv` chỉ header, `COST.md` có marker, `library/INDEX.md`, `library/prompts/_suffix.txt`, `weeks/`, `casting/`, `voice-cast/`). `--adopt`: không ghi đè file đã có, chỉ thêm `SERIES.json`, `FACTS.tsv`, `weeks/`, `casting/` và marker COST. In JSON tóm tắt |
+| `init --mkt mkt [--title T] [--hashtag H] --sign S --app-names "A,B" --lang vi\|ko\|ja --country vn --accent "#RRGGBB" [--adopt]` | `--sign`, `--app-names`, `--accent` bắt buộc; thiếu `--title`/`--hashtag` thì JSON có `todo` và showrunner đặt ở bootstrap. Tạo `mkt/series/` (khung BIBLE/SEASON-1/CONTINUITY, `FACTS.tsv` chỉ header, `COST.md` có marker, `library/INDEX.md`, `library/prompts/_suffix.txt`, `weeks/`, `casting/`, `voice-cast/`). `--adopt`: không ghi đè file đã có, chỉ thêm `SERIES.json`, `FACTS.tsv`, `weeks/`, `casting/` và marker COST. In JSON tóm tắt |
 | `new --mkt mkt --n 7 --slug doi-ca --title "Đổi ca" [--next-title …] [--wk WK-01] [--air ISO]` | Tạo `videos/F-007-doi-ca/` + `episode.json` + `SCRIPT.md` khung. Thư mục đã có thì chỉ cập nhật `episode.json` |
 | `scaffold <dir> [--force-engine]` | Chép `template/` vào thư mục tập, không ghi đè file đã có. `--force-engine` chỉ ghi đè `kit.js`, `index.html`, `CREDITS`, `tools/*` (không bao giờ `film.js`, `mix.py`, `tools/beats.py`, `tools/images.txt`, `build.sh`). Làm mới `episode.json.series` |
 | `check <dir> [--script] [--air ISO] [--json]` | Kiểm tự động (bảng dưới). `--script` chỉ kiểm SCRIPT. Có trượt cứng → exit 6. Output `{"id","hard":["P2: …"],"warn":[…],"need_casting":[…]}` |

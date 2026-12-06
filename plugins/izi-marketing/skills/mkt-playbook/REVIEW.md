@@ -121,7 +121,7 @@ Bài chữ dùng cùng mẫu, bỏ `Khuôn` (hoặc ghi khuôn bài chữ), `AI_
 4. Đối chiếu `CONTINUITY.md` + `FACTS.tsv` với lời thoại (P2); tập trước (`F-<n−1>`) để kiểm hồi tưởng 0–2 s đúng hình cliffhanger.
 5. `ffprobe episode.mp4`: 1080×1920, ≤60 s, có luồng âm thanh (P8, P7).
 6. Chấm 5 trục, ghi `HARD:`. Tối đa **2 vòng** sửa/tập (director sửa dựng, showrunner sửa kịch bản); vòng 2 vẫn trượt → `rejected`, điều phối làm lại cùng F-ID (SERIES.md).
-7. `HOLD (needs_human)` khi tập chạm giá/tiền/đối thủ bằng tên/y tế–pháp lý, hoặc thoại ngôn ngữ khác `vi` chưa có người bản xứ thật soát (`needs_human: yes — chờ người bản xứ`). Cờ `needs_human: yes — duyệt phim` (tuần phim 1–2, mùa mới) do **điều phối** đặt theo cổng, reviewer không đặt.
+7. `HOLD (needs_human)` khi tập chạm giá/tiền/đối thủ bằng tên/y tế–pháp lý. Cờ `needs_human: yes — duyệt phim` (tuần phim 1–2, mùa mới) và `needs_human: yes — chờ người bản xứ` (thoại ngôn ngữ khác `vi` chưa có người bản xứ thật soát) do **điều phối** đặt ở cổng tập sau APPROVE, reviewer không đặt: tập đạt thì vẫn APPROVE để được merge và giữ `approved`.
 
 ### Ghi kết luận `mkt/reviews/F-xxx.md`
 

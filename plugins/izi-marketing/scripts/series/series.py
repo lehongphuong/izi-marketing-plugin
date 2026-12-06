@@ -4,10 +4,11 @@
 Chỉ dùng thư viện chuẩn, Python ≥ 3.9. Chép sang app ở mkt/bin/series/series.py. Không bao giờ in giá trị khoá.
 
 Lệnh (--mkt mặc định "mkt"):
-  init     --mkt mkt --title T --hashtag H --sign S --app-names "A,B" --lang vi|ko|ja --country vn --accent "#RRGGBB" [--adopt]
+  init     --mkt mkt [--title T] [--hashtag H] --sign S --app-names "A,B" --lang vi|ko|ja --country vn --accent "#RRGGBB" [--adopt]
            tạo mkt/series/ (SERIES.json, BIBLE/SEASON-1/CONTINUITY khung, FACTS.tsv header, COST.md có marker, library/INDEX.md khung,
            library/prompts/_suffix.txt, weeks/, casting/, voice-cast/, characters/, archive/). Không bao giờ ghi đè file đã có.
-           --adopt (sổ có sẵn): chỉ thêm SERIES.json, FACTS.tsv, weeks/, casting/ và marker COST. In JSON tóm tắt.
+           --adopt (sổ có sẵn): chỉ thêm SERIES.json, FACTS.tsv, weeks/, casting/ và marker COST. In JSON tóm tắt
+           (thiếu --title/--hashtag → "todo": showrunner đặt ở bootstrap). Bắt buộc: --sign, --app-names, --accent.
   new      --mkt mkt --n 7 --slug doi-ca --title "Đổi ca" [--next-title …] [--wk WK-01] [--air ISO] [--season S] [--e E]
            tạo videos/F-007-doi-ca/ + episode.json + SCRIPT.md khung; thư mục đã có thì chỉ cập nhật episode.json.
   scaffold <dir> [--force-engine]
@@ -1261,7 +1262,7 @@ def channels_video(m):
             vai = r[iv].lower() if iv is not None and iv < len(r) else ""
             kenh = r[ik].lower() if ik is not None and ik < len(r) else ""
             st = r[ist].strip().lower() if ist < len(r) else ""
-            if st.startswith("đã nối") and ("video" in vai or re.search(r"tiktok|youtube|shorts|reels", kenh)): cnt += 1
+            if st.startswith("đã nối") and ("video" in vai or re.search(r"tiktok|youtube|shorts|reels|instagram|facebook", kenh)): cnt += 1
     return cnt
 
 
