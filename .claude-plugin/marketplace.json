@@ -6,8 +6,8 @@
     {
       "name": "izi-marketing",
       "source": "./plugins/izi-marketing",
-      "description": "Team marketing ảo: Strategist/Researcher/Creative/Writer/Video/Localizer/Designer/ASO/Community/KOC/Reviewer/Publisher/Engager/Analyst chạy vòng lặp tuần nghiên cứu → sản xuất content → duyệt → đăng → đo → học cho app mobile/web, trước và sau ra mắt; video kiểu người làm (quay màn hình thật, b-roll, giọng tự nhiên, nhạc), 1 video/ngày/app",
-      "version": "0.4.2",
+      "description": "Team marketing ảo: Strategist/Researcher/Creative/Writer/Video/Localizer/Designer/ASO/Community/KOC/Showrunner/Director/Reviewer/Publisher/Engager/Analyst chạy vòng lặp tuần nghiên cứu → sản xuất → duyệt → đăng → đo → học cho app mobile/web, trước và sau ra mắt; video chính là phim manga nhiều tập lồng tiếng, 1 tập/ngày/app (showrunner viết, director dựng), make-reel cho store/landing",
+      "version": "0.5.0",
       "category": "marketing"
     }
   ]

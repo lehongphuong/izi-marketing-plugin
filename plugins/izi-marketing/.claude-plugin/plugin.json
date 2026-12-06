@@ -1,10 +1,10 @@
 {
   "name": "izi-marketing",
-  "version": "0.4.2",
-  "description": "Team marketing ảo cho Claude Code: Strategist → Researcher ∥ Creative → Writer/Video/Localizer/Designer/KOC → Reviewer → Publisher → Engager → Analyst chạy vòng lặp tuần (nghiên cứu → sản xuất content → duyệt → đăng → đo → học) cho app mobile/web, từ trước khi ra mắt tới sau ra mắt. Mỗi app 1 video/ngày kiểu người làm (quay màn hình thật, b-roll, giọng tự nhiên, nhạc) dựng bằng make-reel từ brief của Creative (kho video đang viral), Localizer soát lời như người bản xứ, KOC đổi tài khoản Pro lấy video thật; công cụ miễn phí trước. Trạng thái, lịch, bài, số liệu lưu trong mkt/ của repo; đăng qua Post for Me; phim đinh bằng lemo-opuscar.",
+  "version": "0.5.0",
+  "description": "Team marketing ảo cho Claude Code: Strategist → Researcher ∥ Creative → Writer/Video/Localizer/Designer/KOC → Reviewer → Publisher → Engager → Analyst chạy vòng lặp tuần (nghiên cứu → sản xuất content → duyệt → đăng → đo → học) cho app mobile/web, từ trước khi ra mắt tới sau ra mắt. Video chính trên MXH là phim manga nhiều tập lồng tiếng, mỗi ngày 1 tập: Showrunner (Opus) viết sổ phim, dàn tuần và kịch bản, casting nhân vật với kho hình Gemini và giọng Gemini TTS khoá theo nhân vật; Director (Sonnet) dựng từng tập bằng engine series trên lemo-opuscar; Reviewer chấm hook 2s, cliffhanger, nhất quán nhân vật; Publisher (Haiku) đăng cùng giờ trên mọi kênh. make-reel (quay màn hình thật, b-roll, giọng, nhạc) giữ cho store, landing và quay màn hình app. Trạng thái, sổ phim, bài, số liệu lưu trong mkt/ của repo; đăng qua Post for Me; ảnh phim có trần tiền tháng.",
   "author": { "name": "IZI Software", "url": "https://izisoft.io" },
   "homepage": "https://github.com/lehongphuong/izi-marketing-plugin",
   "license": "MIT",
-  "keywords": ["marketing", "content", "social-media", "aso", "tiktok", "facebook", "zalo", "subagents", "orchestrator", "video", "koc", "localization"],
+  "keywords": ["marketing", "content", "social-media", "aso", "tiktok", "facebook", "zalo", "subagents", "orchestrator", "video", "koc", "localization", "series", "manga", "showrunner"],
   "mcpServers": "./.mcp.json"
 }
