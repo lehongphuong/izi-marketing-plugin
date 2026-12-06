@@ -11,7 +11,7 @@ MOCK_PID=""
 cleanup() { [ -n "$MOCK_PID" ] && { kill "$MOCK_PID" 2>/dev/null; wait "$MOCK_PID" 2>/dev/null; }; if [ "${KEEP:-}" = 1 ]; then echo "giữ thư mục test: $T"; else rm -rf "$T"; fi; }
 trap cleanup EXIT
 # Cách ly: không khoá thật, cache riêng, chạy trong thư mục tạm (không đọc .env của dự án), edge tắt trừ mục mạng.
-for k in GEMINI_API_KEY GOOGLE_TTS_API_KEY FPT_TTS_API_KEY ELEVENLABS_API_KEY PEXELS_API_KEY PIXABAY_API_KEY GEMINI_TTS_MODEL \
+for k in GEMINI_API_KEY GOOGLE_TTS_API_KEY FPT_TTS_API_KEY ELEVENLABS_API_KEY PEXELS_API_KEY PIXABAY_API_KEY GEMINI_TTS_MODEL GEMINI_TTS_DAILY_LIMIT \
          ELEVENLABS_MODEL ELEVENLABS_VOICE_ID IZI_GEMINI_BASE IZI_CHIRP_BASE IZI_FPT_BASE IZI_ELEVEN_BASE IZI_PEXELS_BASE IZI_PIXABAY_BASE IZI_FONTS_DIR; do unset "$k"; done
 export IZI_CACHE_DIR="$T/cache" IZI_TTS_DISABLE=edge PYTHONPYCACHEPREFIX="$T/pycache"   # không để __pycache__ trong thư mục script
 cd "$T" || exit 1
@@ -235,6 +235,44 @@ GEMINI_API_KEY=SECRET-gem-123456 GOOGLE_TTS_API_KEY=test-chirp-key IZI_GEMINI_BA
 t "auto: gemini lỗi mạng → chuyển chirp, ghi tried" py 'import json; j=json.loads(open("a.json").read())
 assert j["engine"]=="chirp" and j["tried"]==["gemini","chirp"] and j["fallback"] is False, j'
 t "không lộ giá trị khoá trong log/stdout" bash -c '! grep -q "SECRET-gem-123456" a.json a.err'
+
+echo "== tts.py: --model, hạn mức ngày (quota_day), --fallback-model, --usage, thẻ style inline (API giả lập)"
+gcalls() { grep -c "models/$1:generateContent" "$T/port.log" 2>/dev/null || true; }
+sent='import json,sys; b=json.loads(open(sys.argv[1]).read().strip().splitlines()[-1]); print(b["model"]+"\t"+b["body"]["contents"][0]["parts"][0]["text"])'
+GEMINI_API_KEY=test-gemini-key python3 "$V/tts.py" --engine gemini --lang vi --style "cheerful" --text "Mở cửa nào." --out s1.wav >s1.json 2>"$T/last.log"
+python3 -c "$sent" "$T/port.bodies" > s1.sent 2>/dev/null
+t "--style cheerful → câu gửi đi mở bằng thẻ [cheerful], không còn câu dẫn kiểu cũ" bash -c 'grep -q "	\[cheerful\] Mở cửa nào\.$" s1.sent && ! grep -q "Say in a" "$0" && python3 -c "import json; j=json.load(open(\"s1.json\")); assert j[\"engine\"]==\"gemini\" and \"warnings\" not in j, j"' "$T/port.bodies"
+GEMINI_API_KEY=test-gemini-key python3 "$V/tts.py" --engine gemini --lang vi --style "nữ miền Nam, vui" --text "Chào buổi sáng." --out s2.wav >s2.json 2>"$T/last.log"
+python3 -c "$sent" "$T/port.bodies" > s2.sent 2>/dev/null
+t "--style tiếng Việt bị bỏ (không gửi), JSON warnings style_non_english_dropped" bash -c 'grep -q "	Chào buổi sáng\.$" s2.sent && python3 -c "import json; j=json.load(open(\"s2.json\")); assert j[\"warnings\"]==[\"style_non_english_dropped\"], j"'
+GEMINI_API_KEY=test-gemini-key python3 "$V/tts.py" --engine gemini --lang vi --model ok-model --text "[warm] Câu một." --out m1.wav >m1.json 2>"$T/last.log"
+t "--model ok-model đi vào URL, JSON model=ok-model, câu đã có thẻ giữ nguyên" bash -c '[ "$(grep -c "models/ok-model:generateContent" "$0")" = 1 ] && python3 -c "import json; j=json.load(open(\"m1.json\")); assert j[\"model\"]==\"ok-model\" and not j.get(\"model_fallback\"), j" && grep -q "^ok-model	\[warm\] Câu một\.$" <(python3 -c "$1" "$2")' "$T/port.log" "$sent" "$T/port.bodies"
+q0=$(date +%s)
+GEMINI_API_KEY=test-gemini-key python3 "$V/tts.py" --engine gemini --lang vi --model quota-model --text "Câu hai." --out q1.wav >q1.json 2>"$T/last.log"; rc=$?
+q1=$(date +%s)
+t "quota-model (429 PerDay) không fallback → exit 4 ngay (không chờ retryDelay), JSON quota_day" bash -c '[ '"$rc"' = 4 ] && [ $(( '"$q1"' - '"$q0"' )) -lt 20 ] && python3 -c "import json; j=json.load(open(\"q1.json\")); assert j[\"error\"]==\"quota_day\" and j[\"model\"]==\"quota-model\" and j[\"used\"]==j[\"limit\"]==100 and j[\"tried\"]==[\"gemini\"] and j[\"reset_at\"], j"'
+GEMINI_API_KEY=test-gemini-key python3 "$V/tts.py" --engine gemini --lang vi --model quota-model --fallback-model ok-model --text "Câu ba." --out q2.wav >q2.json 2>"$T/last.log"; rc=$?
+t "--fallback-model ok-model → đọc bằng model phụ, model_fallback: true; quota-model không bị gọi lại (bộ đếm = trần)" bash -c '[ '"$rc"' = 0 ] && [ "$(grep -c "models/quota-model:generateContent" "$0")" = 1 ] && python3 -c "import json; j=json.load(open(\"q2.json\")); assert j[\"model\"]==\"ok-model\" and j[\"model_fallback\"] is True, j"' "$T/port.log"
+GEMINI_API_KEY=test-gemini-key python3 "$V/tts.py" --usage --model ok-model >u1.json 2>"$T/last.log"
+GEMINI_API_KEY=test-gemini-key python3 "$V/tts.py" --usage >u2.json 2>"$T/last.log"
+t "--usage đếm đúng theo model (ok-model 2, quota-model 100/100), tz America/Los_Angeles" python3 -c 'import json,sys; a=json.load(open("u1.json")); b=json.load(open("u2.json"))
+assert a["tz"]=="America/Los_Angeles" and a["models"]=={"ok-model": {"used": 2, "limit": 100}}, a
+assert b["models"]["quota-model"]=={"used": 100, "limit": 100} and b["models"]["ok-model"]["used"]==2, b
+assert b["models"]["gemini-3.8-flash-tts"]["used"]==int(sys.argv[1]), (b, sys.argv[1])' "$(gcalls gemini-3.8-flash-tts)"
+c0=$(gcalls ok-model)
+env IZI_CACHE_DIR="$T/cache-lim" GEMINI_API_KEY=test-gemini-key GEMINI_TTS_DAILY_LIMIT=1 python3 "$V/tts.py" --engine gemini --lang vi --model ok-model --text "Lần một." --out l1.wav >l1.json 2>"$T/last.log"; r1=$?
+c1=$(gcalls ok-model)
+env IZI_CACHE_DIR="$T/cache-lim" GEMINI_API_KEY=test-gemini-key GEMINI_TTS_DAILY_LIMIT=1 python3 "$V/tts.py" --engine gemini --lang vi --model ok-model --text "Lần hai." --out l2.wav >l2.json 2>"$T/last.log"; r2=$?
+c2=$(gcalls ok-model)
+t "GEMINI_TTS_DAILY_LIMIT=1 → lần 2 quota_day (exit 4) mà không gửi request" bash -c '[ '"$r1"' = 0 ] && [ '"$r2"' = 4 ] && [ '"$c1"' = $(( '"$c0"' + 1 )) ] && [ '"$c2"' = '"$c1"' ] && grep -q "\"quota_day\"" l2.json'
+GEMINI_API_KEY=test-gemini-key IZI_TTS_DISABLE=edge GOOGLE_TTS_API_KEY=test-chirp-key GEMINI_TTS_MODEL=quota-model \
+  python3 "$V/tts.py" --lang vi --text "Lùi engine." --out q3.wav >q3.json 2>"$T/last.log"; rc=$?
+t "--engine auto: gemini quota_day → lùi sang chirp như cũ, lý do ở errors" bash -c '[ '"$rc"' = 0 ] && python3 -c "import json; j=json.load(open(\"q3.json\")); assert j[\"engine\"]==\"chirp\" and \"quota_day\" in j[\"errors\"][\"gemini\"], j"'
+t "tương thích make-reel: synth_one/synthesize giữ tham số vị trí cũ, model/fallback_model keyword-only" python3 -c 'import importlib.util as u,inspect,sys; s=u.spec_from_file_location("t",sys.argv[1]); m=u.module_from_spec(s); s.loader.exec_module(m)
+for f in (m.synth_one, m.synthesize):
+    p=inspect.signature(f).parameters; names=list(p)
+    assert p["model"].kind==p["fallback_model"].kind==inspect.Parameter.KEYWORD_ONLY, names
+    assert [n for n in names if p[n].kind!=inspect.Parameter.KEYWORD_ONLY][:4]==(["engine","text","lang","out"] if f is m.synth_one else ["text","lang","out","engine"]), names' "$V/tts.py"
 rm -rf "$IZI_CACHE_DIR/tts"
 t "make-reel với giọng thật (gemini giả lập): tts.engine=gemini, có âm lượng, không cờ edge" bash -c '
 GEMINI_API_KEY=test-gemini-key python3 "$0/make-reel.py" reel.json g/out.mp4 >/dev/null && python3 -c "
@@ -272,6 +310,7 @@ bash "$V/screenrec.sh" stop khong-co.mp4 >"$T/last.log" 2>&1; rc=$?
 GEMINI_API_KEY=SECRET-check-987654 bash "$V/check-tools.sh" mkt/assets >ct.txt 2>&1; rc=$?
 t "check-tools.sh exit 0, in tên khoá có/chưa, không in giá trị" bash -c '[ '"$rc"' -eq 0 ] && grep -q "khoá GEMINI_API_KEY: có" ct.txt && grep -q "khoá PEXELS_API_KEY: chưa" ct.txt && grep -q "^Pillow: ok" ct.txt && ! grep -q SECRET-check ct.txt'
 mkdir -p fa/fonts; for f in BeVietnamPro-ExtraBold.ttf BeVietnamPro-Bold.ttf 'NotoSansKR[wght].ttf' 'NotoSansJP[wght].ttf' 'Inter[opsz,wght].ttf'; do printf x > "fa/fonts/$f"; done
+t "check-tools.sh: dòng lemo-opuscar / node / lemo .venv / GEMINI_TTS_MODEL (phim 0.5.0)" bash -c 'grep -Eq "^lemo-opuscar: (.+ ok|chưa \()" ct.txt && grep -Eq "^node: v[0-9]|^node: THIẾU" ct.txt && grep -Eq "^lemo \.venv: (numpy scipy soundfile faster_whisper ok|thiếu)" ct.txt && grep -Eq "^GEMINI_TTS_MODEL: (có|chưa)$" ct.txt'
 t "fetch-assets.sh: có rồi thì bỏ qua, ghi LICENSES.md, exit 0" bash -c 'bash "$0/fetch-assets.sh" fa | grep -q "có sẵn 5" && grep -q "SIL OFL 1.1" fa/fonts/LICENSES.md' "$V"
 
 echo "== thứ tự engine (IZI_TTS_ORDER / IZI_TTS_DISABLE)"

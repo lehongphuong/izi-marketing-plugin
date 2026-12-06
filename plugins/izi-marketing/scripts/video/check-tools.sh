@@ -23,8 +23,15 @@ if command -v xcrun >/dev/null && xcrun simctl help >/dev/null 2>&1; then
 else opt "xcrun simctl" "cài Xcode để quay màn hình simulator iOS (screenrec.sh)"; fi
 if command -v adb >/dev/null; then n=$(adb devices 2>/dev/null | awk 'NR>1 && $2=="device"' | wc -l | tr -d ' '); ok adb "(quay màn hình Android; máy đang nối: $n)"
 else opt adb "brew install android-platform-tools (quay màn hình Android)"; fi
-if command -v node >/dev/null; then ok node "($(node -v))"; else miss node "cần Node ≥ 20 cho lemo-opuscar và post-for-me-mcp"; fi
-if [ -d "$HOME/lemo-opuscar" ] || claude plugin list 2>/dev/null | grep -qi lemo-opuscar; then ok lemo-opuscar "(phim đinh: /lemo-opuscar:lemo-opuscar)"; else opt lemo-opuscar "claude plugin marketplace add lemomo-ai/lemo-opuscar && claude plugin install lemo-opuscar@lemolab"; fi
+if command -v node >/dev/null; then printf 'node: %s\n' "$(node -v)"; else miss node "cần Node ≥ 20 cho lemo-opuscar (phim) và post-for-me-mcp"; fi
+# lemo-opuscar: thư viện dựng phim (render, readcheck, mux, sfx). LIB = env hoặc ~/lemo-opuscar.
+LIBD="${LIB:-$HOME/lemo-opuscar}"
+if [ -f "$LIBD/core/render/video.mjs" ]; then printf 'lemo-opuscar: %s ok\n' "$LIBD"
+else printf 'lemo-opuscar: chưa (sh <skill lemo-opuscar>/scripts/setup.sh deps voice; chưa có skill: claude plugin marketplace add lemomo-ai/lemo-opuscar)\n'; fi
+if [ -x "$LIBD/.venv/bin/python" ]; then
+  m=""; for x in numpy scipy soundfile faster_whisper; do "$LIBD/.venv/bin/python" -c "import $x" 2>/dev/null || m="$m $x"; done
+  if [ -z "$m" ]; then printf 'lemo .venv: numpy scipy soundfile faster_whisper ok\n'; else printf 'lemo .venv: thiếu%s (sh <skill lemo-opuscar>/scripts/setup.sh deps voice)\n' "$m"; fi
+else printf 'lemo .venv: thiếu numpy scipy soundfile faster_whisper (chưa có %s/.venv — sh <skill lemo-opuscar>/scripts/setup.sh deps voice)\n' "$LIBD"; fi
 # Khoá: env hoặc .env ở thư mục hiện tại/cha gần nhất — chỉ in có/chưa.
 envfile=""; d="$PWD"; while :; do [ -f "$d/.env" ] && { envfile="$d/.env"; break; }; [ "$d" = / ] && break; d=$(dirname "$d"); done
 for k in GEMINI_API_KEY GOOGLE_TTS_API_KEY FPT_TTS_API_KEY ELEVENLABS_API_KEY PEXELS_API_KEY PIXABAY_API_KEY; do
@@ -32,4 +39,7 @@ for k in GEMINI_API_KEY GOOGLE_TTS_API_KEY FPT_TTS_API_KEY ELEVENLABS_API_KEY PE
   elif [ -n "$envfile" ] && grep -Eq "^[[:space:]]*(export[[:space:]]+)?$k=[^[:space:]]" "$envfile"; then printf 'khoá %s: có (.env)\n' "$k"
   else printf 'khoá %s: chưa\n' "$k"; fi
 done
+# model TTS cố định (không phải khoá; chỉ in có/chưa cho thống nhất). Phim chọn model theo SERIES.json, tts.py --model.
+if [ -n "${GEMINI_TTS_MODEL:-}" ] || { [ -n "$envfile" ] && grep -Eq "^[[:space:]]*(export[[:space:]]+)?GEMINI_TTS_MODEL=[^[:space:]]" "$envfile"; }; then
+  printf 'GEMINI_TTS_MODEL: có\n'; else printf 'GEMINI_TTS_MODEL: chưa\n'; fi
 exit 0

@@ -1,5 +1,9 @@
 # REVIEW — thang chấm 100 điểm của reviewer (ngưỡng đăng ≥ 80, không trục nào < 50% điểm của trục)
 
+**Hai thang, chọn theo loại bài:**
+- **Tập phim** (`F-xxx`, chế độ `SERIES: on`, `render.json` có `"kind": "episode"`) → thang riêng ở mục **Tập phim** cuối file (5 trục Hook 2 s · Hài/cảm xúc · Cliffhanger · Nhất quán · Đúng luật, trượt cứng P1–P8). Dàn tuần `WK-nn` → mục **Dàn tuần**. A1–A10, S1–S5 **không** áp cho tập phim.
+- **Make-reel (`V-xxx`) và bài chữ (`P-xxx`)** → thang 5 trục + trượt cứng A1–A10 + soát hình S1–S5 ngay dưới đây (giữ nguyên).
+
 Hỏi đầu tiên: **người xem có dừng lướt và có nhìn ra AI không?** Bài đúng luật mà nhạt vẫn trượt.
 
 | Trục | Điểm | Sàn (50%) | Kiểm thế nào |
@@ -30,7 +34,7 @@ Hỏi đầu tiên: **người xem có dừng lướt và có nhìn ra AI không
 | **A9** | Card chữ quá nhiều | `flags` có `card_ratio>0.25` (`card_ratio` > 0.25) |
 | **A10** | Còn cụm "văn AI" trong lời/chữ/caption/bài (trừ trích nguyên văn bình luận thật V3, lời người thật V8) | grep bảng "Cụm văn AI cấm" của FORMATS.md (đúng cột ngôn ngữ) trong `say`/`text`/`hooks` của `reel.json`, `script.md`, `caption.md`, `out.srt`; bài chữ: mục "Nội dung" |
 
-`render.json` thiếu hoặc không do `make-reel.py` sinh (clip cũ dựng bằng `make-short.py`) → coi như A3 + A8, trả về video agent dựng lại bằng `make-reel.py`.
+`render.json` thiếu hoặc không do `make-reel.py` sinh (clip cũ dựng bằng `make-short.py`) → coi như A3 + A8, trả về video agent dựng lại bằng `make-reel.py`. Ngoại lệ: `render.json` có `"kind": "episode"` (do `tools/meta.py` của engine phim ghi) là tập phim → chấm theo mục Tập phim, không áp A1–A10.
 
 ## Soát hình S1–S5 (mềm — trừ điểm trục Dừng lướt, không trượt cứng)
 
@@ -75,3 +79,81 @@ Bài chữ dùng cùng mẫu, bỏ `Khuôn` (hoặc ghi khuôn bài chữ), `AI_
 - Reviewer **không sửa bài** (tách người làm và người duyệt) — chỉ ghi "Phải sửa"; video agent/writer/localizer sửa.
 - Bài chạm giá/khuyến mãi, đối thủ bằng tên, chi tiền, y tế/tài chính/pháp lý → `HOLD (needs_human)`, vào mục "Hàng đợi duyệt" trong STATE để người dùng gõ `/mkt approve <ID>`.
 - Lỗi lặp ở nhiều bài (vd cùng A3 ở 3 video) → báo `PATTERN` cho điều phối để sửa từ gốc (brief/khuôn), không chỉ sửa từng bài.
+
+---
+
+## Tập phim — thang riêng (`F-xxx`)
+
+Áp cho mọi tập phim manga nhiều tập (SERIES.md) trước khi publisher đăng. Reviewer chạy **Sonnet** cho tập hằng ngày; dàn tuần và soát lại tuần do điều phối truyền `model: "opus"`. Câu hỏi đầu tiên: **người xem có muốn xem tập sau không, và có thấy đây là quảng cáo không?**
+
+### Năm trục (100 điểm, ngưỡng 80, không trục nào dưới 50%)
+
+| Trục | Điểm | Sàn | Kiểm |
+|---|---|---|---|
+| **Hook 2 s** | 20 | 10 | 0–2 s là hồi tưởng `TẬP n−1` (đúng một hình cliffhanger tập trước + hộp ≤6 chữ, có thể kèm câu cũ); tới 2,0 s có âm thanh lạ hoặc câu mới; frame 0 có nhãn góc series. Tập mở mùa: vật chính + âm thanh ≤2 s |
+| **Hài / cảm xúc** | 20 | 10 | ≥2 gag tự buồn cười khi xem lẻ; tỷ lệ hài/drama theo SCRIPT và BIBLE §3b (tập ấm ≤45% drama); khóc thật ≤2 s; chuyển hài–drama ≤3 lần; nhịp (間) trước cú lật |
+| **Cliffhanger** | 20 | 10 | Câu hỏi bỏ ngỏ có rủi ro thật; cắt đúng lúc căng (câu bị cắt hoặc hình sốc); đen lặng 0,4 s; con dấu + `Tập n+1 · <tên>` không hé nội dung; SEASON/WK có chỗ trả lời ở tập sau |
+| **Nhất quán nhân vật + continuity** | 20 | 10 | Mặt, tóc, trang phục khoá trên `contact.jpg` đúng `characters/*.md` + `refs/`; giọng đúng hồ sơ; không nói ngược CONTINUITY; `series.py check` không có `warn` continuity |
+| **Không quảng cáo lộ liễu + đúng luật** | 20 | 10 | Thương hiệu chỉ ở con dấu cuối; caption đúng mẫu tiêu đề, không tên app (tên app chỉ ở bình luận đầu/bio); cờ AI = yes; không tên đối thủ thật, không số tiền lương, không từ cấm STRATEGY; không bạo lực, không sến; ≤60 s |
+
+Điểm tổng ≥80 **và** mọi trục ≥ sàn **và** không trượt cứng P1–P8 → APPROVE.
+
+### Trượt cứng P1–P8 (REQUEST_CHANGES bất kể điểm; ghi vào dòng `HARD:`)
+
+| Mã | Trượt khi | Đo bằng |
+|---|---|---|
+| **P1** | Nhân vật sai ngoại hình hoặc trang phục khoá (mặt khác người, sai màu áo, mất dấu nhận diện); prompt ảnh mới chứa cụm `Cấm vẽ` | `contact.jpg` so với `refs/` + hồ sơ; `check` |
+| **P2** | Nói ngược CONTINUITY/FACTS | `check` + đọc CONTINUITY |
+| **P3** | Chữ trên hình sai dấu hoặc sai chính tả, thiếu glyph (ô vuông), chữ không khớp SCRIPT đã soát | `check` + nhìn contact |
+| **P4** | Thoại hoặc chữ thân phim nêu tên app, demo app, CTA; thương hiệu ngoài con dấu cuối; tên app trong caption | `check` |
+| **P5** | Thiếu `loc.md` VERDICT L1 hoặc L2 | `check` |
+| **P6** | Giọng sai: edge-tts/Microsoft; nhân vật không đúng giọng khoá; còn câu đọc bằng model phụ trong tập lên sóng ≤24 h | `render.json` + `check --air` |
+| **P7** | Readcheck trượt; một câu im lặng hoặc STT bản cuối không nghe ra; không có tiếng | `render.json`, `out/readcheck.txt`, `out/stt_final.txt` |
+| **P8** | Sai kỹ thuật: không phải 1080×1920, dài >60 s, thiếu hồi tưởng (n ≥ 2) / đen / con dấu | `render.json` + `ffprobe` |
+
+`render.json` `flags` → mã: `missing_glyph` → P3 · `edge_tts` → P6 · `tts_fallback` → P6 khi tập lên sóng ≤24 h (xa hơn: chỉ ghi "Nên sửa", director đọc lại trước cửa sổ 24 h) · `no_audio`, `silent_line`, `readcheck_fail`, `stt_miss` → P7 · `over_60s`, `no_recap`, `no_black`, `no_stamp` → P8 · `new_images>3` → cảnh báo (ghi "Nên sửa", không trượt cứng). `series.py check` có `hard` (exit 6) thì chép nguyên các dòng đó vào `HARD:`; `need_casting` khác rỗng → REQUEST_CHANGES kèm `NEED_CASTING: <id>`.
+
+### Cách chấm một tập
+
+1. Chạy `python3 mkt/bin/series/series.py check mkt/videos/F-xxx-<slug> --air <air của episode.json>` — chép kết quả vào dòng `check:`.
+2. Đọc `render.json` (flags, `tts`, `recap`, `cliff_t`, `black`, `stamp_t`, `duration`), `SCRIPT.md`, `loc.md` (đủ hai VERDICT L1 + L2), `caption.md`, `out/readcheck.txt`, `out/stt_final.txt`.
+3. Mở `contact.jpg` cạnh `library/refs/` + `characters/<id>.md` của nhân vật trong tập — soát mặt, tóc, trang phục khoá, chữ trên hình từng khung (P1, P3).
+4. Đối chiếu `CONTINUITY.md` + `FACTS.tsv` với lời thoại (P2); tập trước (`F-<n−1>`) để kiểm hồi tưởng 0–2 s đúng hình cliffhanger.
+5. `ffprobe episode.mp4`: 1080×1920, ≤60 s, có luồng âm thanh (P8, P7).
+6. Chấm 5 trục, ghi `HARD:`. Tối đa **2 vòng** sửa/tập (director sửa dựng, showrunner sửa kịch bản); vòng 2 vẫn trượt → `rejected`, điều phối làm lại cùng F-ID (SERIES.md).
+7. `HOLD (needs_human)` khi tập chạm giá/tiền/đối thủ bằng tên/y tế–pháp lý. Cờ `needs_human: yes — duyệt phim` (tuần phim 1–2, mùa mới) và `needs_human: yes — chờ người bản xứ` (thoại ngôn ngữ khác `vi` chưa có người bản xứ thật soát) do **điều phối** đặt ở cổng tập sau APPROVE, reviewer không đặt: tập đạt thì vẫn APPROVE để được merge và giữ `approved`.
+
+### Ghi kết luận `mkt/reviews/F-xxx.md`
+
+```
+ID: F-007 · Tập 7 · Điểm: 86 (Hook 18 · Hài 17 · Cliff 18 · Nhất quán 17 · Luật 16)
+HARD: none | P1 (Vy mất kính ở khung 6), P7
+check: series.py check OK | <dòng hard/warn>
+VERDICT: APPROVE | REQUEST_CHANGES | HOLD (needs_human)
+Phải sửa: …   Nên sửa: …
+```
+
+"Phải sửa" ghi rõ ai sửa (director: dựng/hình/giọng · showrunner: kịch bản · localizer: chữ/caption) và vị trí (khung #, giây, line id).
+
+## Dàn tuần (`WK-nn`)
+
+Reviewer (`model: "opus"`) chấm dàn sau localizer L1, trước cổng dàn (SERIES.md):
+
+- Mỗi SCRIPT chấm trên giấy theo 5 trục tập phim ở trên. Trục Nhất quán chấm theo hồ sơ + CONTINUITY + `series.py check --script`.
+- Cả dàn chấm thêm: mạch tuyến ngầm, tỷ lệ hài/drama của tuần, nhịp tập ấm, số hình mới so với ngân sách (`IMG_BUDGET_MONTH`, dòng `Chi ảnh dự kiến` của WK).
+- Trượt cứng xét được trên giấy: P2, P4 (từ `check --script`), P3 (chữ trên hình trong SCRIPT §3), P5 (thiếu VERDICT L1), `NEED_CASTING` chưa xong.
+- Điểm dàn = trung bình các tập. Dàn ≥80, không tập nào <70, không tập nào có P2/P4 trên giấy thì `Khuyên: duyệt`.
+- Cùng lượt Opus soát lại các tập đã lên sóng trong tuần (độ trôi nhân vật/giọng, bình luận phản ứng trong `creative/COMMENTS.md`) → mục `## Soát lại tuần` của cùng file.
+
+`mkt/reviews/WK-nn.md`:
+```
+ID: WK-02 · Tập 8–14 · Điểm dàn: 84 · Thấp nhất: F-010 74
+| Tập | F-ID | Điểm | Hook | Hài | Cliff | Nhất quán | Luật | HARD (giấy) |
+| 8 | F-008 | 86 | 18 | 17 | 18 | 17 | 16 | none |
+Cả dàn: tuyến ngầm <…> · hài/drama tuần <x/y> · tập ấm <n> · hình mới <k> (₫<x>, còn ₫<y>/₫<z>)
+Khuyên: duyệt (a) | sửa theo "Phải sửa" rồi duyệt (b) | viết lại dàn (c)
+Phải sửa: (mỗi dòng một việc, kèm F-ID + chỗ)   Nên sửa: …
+## Soát lại tuần
+- F-001…F-007: <trôi nhân vật/giọng, phản ứng bình luận> | (không)
+```
+`Khuyên` khớp đúng chữ cái phương án của cổng dàn dưới công ty (`a` duyệt · `b` showrunner sửa rồi duyệt · `c` viết lại dàn).

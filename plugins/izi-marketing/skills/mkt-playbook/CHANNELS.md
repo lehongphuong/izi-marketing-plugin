@@ -1,4 +1,4 @@
-# CHANNELS — luật và nhịp từng kênh (writer, video, creative, koc, publisher, reviewer đọc)
+# CHANNELS — luật và nhịp từng kênh (writer, video, director, creative, koc, publisher, reviewer, strategist đọc)
 
 Bộ kênh theo thị trường. **Một tài khoản = một nước = một ngôn ngữ**: thuật toán TikTok/Reels/Shorts/Facebook đẩy bài trước cho người đang theo dõi và tương tác với kênh, nên kênh đang có người xem Hàn mà đăng bài cho Ấn Độ thì bài bị đẩy sai người, tương tác thấp, cả kênh tụt (và người theo dõi cũ bỏ theo dõi). Không đăng bài nước/ngôn ngữ này lên kênh của nước khác, kể cả khi kênh đúng nước đang `chờ tài khoản` — để bài trong kho. Trong workspace izi-company, kênh của app là **bộ kênh** ghi ở `company/BRAND.md` (bộ chung, bộ `tt:<nước>` dùng chung cho mọi app cùng nước, hoặc bộ riêng của app).
 
@@ -25,6 +25,8 @@ Bộ kênh theo thị trường. **Một tài khoản = một nước = một ng
 | Launch platform (Product Hunt, Uneed, Peerlist, Show HN, BetaList) | global | ngày ra mắt | 1 lần/app, đăng Tue–Wed | listing + first comment kể lý do làm | mỗi nền tảng một form | **người thật** đăng, agent soạn |
 | KOC / creator nano (DM) | vn (TikTok + Facebook) · kr (YouTube + Instagram, TikTok phụ) · global | video thật của người thật, đổi **tài khoản Pro miễn phí** (không tiền) | ≤10 liên hệ mới/ngày/nền tảng, ≤30/tuần/app; nhắc lại tối đa 1 lần sau ≥4 ngày | video thật lòng, KOC tự do sáng tạo theo `koc/BRIEF.md` | 1k–50k follower, không trẻ vị thành niên; **nhãn quảng cáo bắt buộc**: VN `#quangcao`/`#hợptác`, KR `광고`/`협찬` (hướng dẫn 공정위), global `#ad`; không hứa tiền — đòi phí → `wants_fee`, gom `QUYẾT (G5)` cuối tuần | agent `koc` nhắn DM bằng **tài khoản công ty/app đúng nước** qua Chrome; KOC tự đăng trên kênh của họ |
 
+**Chế độ series** (`SERIES: on` trong STATE): ở mọi kênh video (TikTok, YouTube Shorts, Instagram Reels, Facebook Reels), cột Nhịp và Định dạng thắng của bảng trên nhường cho mục **Nhịp video › Chế độ series**: video MXH duy nhất là tập phim, make-reel không lên kênh video MXH.
+
 **Ai đăng.** Kênh/tài khoản **của công ty** (page, kênh, blog, group của mình) luôn do agent đăng: Post for Me nếu có API, không thì publisher qua Chrome (`đăng qua Chrome`) khi dự án có `## Quyền tự làm (izi-company)`. "Chỉ người thật" chỉ dành cho nhóm/diễn đàn/카페/subreddit **của người khác**. Tin nhắn riêng cho KOC do agent `koc` gửi bằng tài khoản công ty/app (không dùng tài khoản cá nhân) qua Chrome đã nối, chỉ khi STATE `KOC: on`, dòng đầu `koc/TEMPLATES.md` khớp `LOC: <ngày> NATURAL|REWRITTEN` (localizer ghi, koc không tự ghi), có `koc/BRIEF.md` và còn mã `free` trong `koc/CODES.md`; không có Chrome → koc chỉ soạn tin vào `community/QUEUE.md` cho người thật gửi. Kênh chưa có tài khoản ghi `chờ tài khoản` (không ghi "bỏ"): publisher kiểm lại mỗi lượt, có là đăng kho ngay. Từ khoá cột Trạng thái: TRACKER.md mục `mkt/CHANNELS.md`.
 
 ## Tài khoản dùng chung cho app VN (quyết định của anh, 2026-12-05)
@@ -43,6 +45,7 @@ App `NƯỚC: vn` chưa có bộ kênh riêng → đăng vào bộ kênh `tt:vn`
 
 - **Không đăng 2 video cùng app liên tiếp trong 3 giờ** trên cùng tài khoản (publisher tính ≤1 bài/kênh/3 giờ theo từng app); không đăng 2 app khác nhau cách nhau <30 phút.
 - Video lỡ khung 1 → dùng khung 2 cùng ngày; không lấn khung của app khác.
+- **Chế độ series**: khung giờ của app trên tài khoản chung là `SERIES_SLOT` (STATE) — một slot/ngày cho tập phim, thay khung 1/khung 2 ở bảng trên. Slot phim của các app trên cùng tài khoản **cách nhau ≥30 phút** (app đầu tiên 20:00; app thứ 2 trở đi lấy slot trống kế tiếp). Strategist đọc `SERIES_SLOT` của các app khác (`../*/mkt/STATE.md`, chỉ đọc) và đề xuất qua dòng báo cáo `SLOT:`; điều phối ghi STATE. Tập lỡ slot không dời sang khung khác trong ngày (lùi lịch — mục Nhịp video).
 
 ## Điều kiện tách tài khoản riêng
 
@@ -61,9 +64,22 @@ Tách xong: `mkt/CHANNELS.md` của app đổi `Tài khoản` sang bộ riêng; 
 - **Đệm**: luôn ≥2 video `approved` chưa đăng mỗi app. Dưới 2 → điều phối mở sản xuất ngay (creative brief → video → localizer → reviewer), không chờ chuyến tuần.
 - Bài chữ theo nhịp từng kênh trong bảng trên.
 
+### Chế độ series (`SERIES: on` — video chính là tập phim, SERIES.md)
+
+- **1 tập/ngày/app lúc `SERIES_SLOT`** (STATE; mặc định **20:00 giờ địa phương** `NƯỚC`, đổi sang UTC khi lên lịch). "1 video/ngày/app" ở trên = 1 tập phim.
+- **Mọi kênh video `đã nối` cùng lúc, cùng file** `episode.mp4`, thumbnail `poster.jpg`. Đây là **ngoại lệ có chủ ý** của luật "lệch ≥2 giờ / biến thể hook" (mục Giờ đăng và Luật chống nội dung hàng loạt), anh quyết 2026-12-06: một tập phim là một sự kiện, người xem mọi kênh xem cùng giờ. Caption mỗi kênh vẫn khác (mục từng kênh trong `caption.md`).
+- **Thứ tự**: đúng số tập, không bao giờ đăng tập n+1 khi tập n chưa đăng. Ngày đến hạn mà tập kế tiếp chưa `approved` (hoặc chưa được anh duyệt) → slot đó trống, publisher dời mọi tập đã lên lịch sau đó +1 ngày và báo `SLOT_SHIFT`. Không đăng bù hai tập một ngày.
+- **Đệm**: luôn ≥2 tập `approved` chưa đăng (`BUFFER` đếm theo tập). App **chưa có kênh video `đã nối`** (vd app tiếng Hàn chờ kênh): tập vẫn qua duyệt và để `approved`, publisher báo `chờ kênh`; đệm **tối đa 3 tập**, đủ thì ngừng dựng. Kênh mở thì đăng từ tập nhỏ nhất, 1 tập/ngày lúc `SERIES_SLOT`.
+- **Tiêu đề**: `<tên phim> #<n>: <câu hook>` (vd `Chuyện làm ca #7: …`; `#n` tích luỹ qua các mùa), YouTube title = tiêu đề + `#Shorts`; mọi kênh có hashtag series `#<hashtag>`.
+- **Caption không có tên app.** Tên app + link store (UTM `utm_campaign=phim&utm_content=F-xxx`) chỉ ở **bình luận đầu** và **bio**, không ở phim và caption. Chưa có link store thì bình luận đầu để trống.
+- **Cờ AI luôn yes** (hình Gemini + giọng Gemini TTS) — mục Công bố AI.
+- **Make-reel không đăng kênh video MXH** khi `SERIES: on`; chỉ cho store, landing, website và quay màn hình app (khi CALENDAR ghi việc).
+- `2 tập/ngày` không bao giờ tự bật (chi phí gấp đôi) — chỉ là QUYẾT sau tuần 1.
+
 ## Công bố AI, quảng cáo & nhạc
 
 - **Cờ AI theo `render.json`**: video có giọng tổng hợp (`tts.engine` bất kỳ: gemini, chirp, fpt, elevenlabs, edge) hoặc hình AI trông như thật → TikTok `is_ai_generated: yes`, YouTube `contains_synthetic_media: true`. Chỉ giọng người thật (V8 âm gốc, KOC) + quay màn hình/footage thật → `no`. TikTok: tự gắn nhãn không làm giảm phân phối, bỏ nhãn có thể bị gỡ. VN: Luật Trí tuệ nhân tạo 134/2025/QH15 (hiệu lực 01/3/2026).
+- **Tập phim**: luôn `is_ai_generated: yes` / `contains_synthetic_media: true` và `caption.md` mục `## Cờ` ghi `AI: yes (hình + giọng)`. Nhạc + SFX của phim tổng hợp bằng code (ghi `CREDITS` của tập), không cần dòng `assets/music/LIBRARY.md`.
 - **Không badge trên hình** ("MOCKUP", "DỰNG LẠI"… — REVIEW.md A1). Công bố đúng chỗ: cờ nền tảng + caption (vd "giao diện đang hoàn thiện" khi dùng mockup).
 - **Nhãn quảng cáo KOC bắt buộc**: VN `#quangcao` hoặc `#hợptác`; KR `광고` hoặc `협찬` (đặt đầu caption/đầu video theo hướng dẫn 공정위); global `#ad`. Thiếu nhãn → reviewer trượt luật; koc nhắc KOC sửa.
 - **Nhạc**: tài khoản TikTok Business chỉ được dùng Commercial Music Library → nhạc **nhúng trong file** phải có giấy phép thương mại (Pixabay Music, YouTube Audio Library loại không cần ghi công, Free Music Archive / Incompetech CC-BY có ghi công trong caption), có dòng trong `mkt/assets/music/LIBRARY.md` + `assets/SOURCES.md`. Không nhúng nhạc trend có bản quyền; muốn âm thanh trend thì publisher chọn trong thư viện thương mại của nền tảng lúc đăng.
@@ -86,11 +102,12 @@ Nước khác VN/US: giờ theo múi giờ của `NƯỚC` (bảng dưới), khu
 
 - VN (Asia/Saigon): Facebook 11:30 và 19:30; TikTok 12:00, 19:00, 21:00 (tài khoản chung `tt:vn`: theo khung của từng app ở mục trên); Threads 08:00, 12:30, 21:00; Zalo broadcast 20:00.
 - Global (ưu tiên US): TikTok/Shorts 07:00, 12:00, 19:00 giờ ET (= 19:00, 00:00, 07:00 VN); X 09:00 ET; Reddit theo sub.
-- Cùng một video đăng các kênh lệch nhau ≥2 giờ và caption khác nhau.
+- Cùng một video đăng các kênh lệch nhau ≥2 giờ và caption khác nhau (make-reel; tập phim là ngoại lệ — mục Chế độ series).
+- **Tập phim**: giờ đăng là `SERIES_SLOT` (mặc định 20:00 giờ địa phương), không dùng các khung trên. Sau tuần phim 1, analyst đề xuất giữ hoặc đổi qua dòng `SLOT: giữ 20:00 | đề xuất HH:MM` (giờ có view 48h trung vị cao nhất theo dữ liệu nền tảng) trong WEEKLY_REPORT `## Phim`; điều phối ghi `SERIES_SLOT` (dưới công ty: QUYẾT).
 
 ## Luật chống "nội dung hàng loạt" (reviewer chấm trục Hiệu quả)
 
-- Một video gốc → mỗi kênh một bản: khác hook 3 giây đầu (`out.mp4` / `out-h2.mp4` / `out-h3.mp4`), khác caption, khác cover; không đăng cùng file y hệt lên 3 nền tảng trong cùng ngày.
+- Một video gốc → mỗi kênh một bản: khác hook 3 giây đầu (`out.mp4` / `out-h2.mp4` / `out-h3.mp4`), khác caption, khác cover; không đăng cùng file y hệt lên 3 nền tảng trong cùng ngày. **Ngoại lệ có chủ ý: tập phim** (`SERIES: on`) đăng cùng file, cùng giờ `SERIES_SLOT` trên mọi kênh video (anh quyết 2026-12-06); caption từng kênh vẫn khác, và giá trị riêng của mỗi tập là câu chuyện mới. Luật xoay khuôn V1–V10 chỉ áp cho make-reel.
 - **Khuôn thay phong cách**: video xoay theo khuôn V1–V10 (FORMATS.md) — không khuôn nào >40% số video trong tuần, **không quá 2 video liên tiếp cùng khuôn**. Bài chữ: không quá 30% bài trong tuần cùng một khuôn bài chữ. `videos/STYLE.md` giữ bảng `ID | khuôn | SW tham chiếu | nhạc | engine giọng | ngày`; PM/creative kiểm khi lập chuyến.
 - Mỗi video tham chiếu một mẫu thật đang thắng (`SW-xxx`) nhưng không chép lời, hình, giọng của người khác.
 - Không lặp lại đúng câu hook đã dùng trong 30 ngày (grep `posts/` trước).
