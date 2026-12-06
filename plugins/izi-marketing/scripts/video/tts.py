@@ -3,23 +3,37 @@
 
 Dùng:
   python3 mkt/bin/video/tts.py --text "Bảy giờ năm chín, chạy vào quán." --lang vi --out a.wav \
-      [--engine auto|gemini|chirp|fpt|elevenlabs|edge] [--voice <tên>] [--style "<chỉ dẫn diễn xuất>"] [--rate 1.0]
+      [--engine auto|gemini|chirp|fpt|elevenlabs|edge] [--voice <tên>] [--style "<thẻ diễn xuất tiếng Anh>"] [--rate 1.0] \
+      [--model <id>] [--fallback-model <id>]
   → stdout một dòng JSON:
-  {"engine":"gemini","voice":"Aoede","duration":2.41,"fallback":false,"tried":["gemini"],"out":"a.wav"}
+  {"engine":"gemini","voice":"Aoede","duration":2.41,"model":"gemini-3.8-flash-tts","fallback":false,"tried":["gemini"],"out":"a.wav"}
 
-  python3 mkt/bin/video/tts.py --list --lang vi      # engine nào dùng được (có khoá/hỗ trợ ngôn ngữ) + giọng gợi ý, JSON
+  python3 mkt/bin/video/tts.py --list --lang vi            # engine nào dùng được (có khoá/hỗ trợ ngôn ngữ) + giọng gợi ý, JSON
+  python3 mkt/bin/video/tts.py --usage [--model <id>]      # hạn mức ngày đã dùng của khoá Gemini hiện tại, JSON, exit 0
+  → {"day":"2026-12-06","tz":"America/Los_Angeles","reset_at":"<ISO giờ máy>","models":{"<model>":{"used":87,"limit":100}}}
 
 - auto = thứ tự ENGINES; bỏ engine thiếu khoá / không hỗ trợ ngôn ngữ (FPT chỉ vi). Engine lỗi (mạng/quota/4xx) → thử engine kế,
   ghi vào "tried" (lý do lỗi ở "errors"). Đến edge → "fallback": true.
 - --voice: một tên (chỉ áp cho engine hợp với tên đó, engine khác dùng giọng mặc định) hoặc nhiều cặp "gemini:Aoede,edge:vi-VN-HoaiMyNeural".
+- --style: với Gemini thành thẻ inline "[<style>] " đặt đầu câu (khi câu chưa mở bằng "["); style có ký tự ngoài ASCII thì bỏ, JSON thêm
+  "warnings": ["style_non_english_dropped"]. Tốt nhất ghi thẻ thẳng trong --text, vd "[teasing, tired] Câu thoại.". Engine khác bỏ qua style.
+- --model (chỉ Gemini): model cho lần gọi này. Thứ tự: --model > env/.env GEMINI_TTS_MODEL > dò ListModels (nhớ 7 ngày). Khoá cache chứa model thực dùng.
+- Hạn mức ngày (Gemini): mỗi request generateContent thành công được đếm vào $IZI_CACHE_DIR/tts-usage.json theo (sha256(khoá)[:8], model,
+  ngày giờ America/Los_Angeles — Google reset 0:00 PT = 15:00 giờ VN). Trần = GEMINI_TTS_DAILY_LIMIT (mặc định 100). Đếm ≥ trần, hoặc HTTP 429
+  theo ngày (PerDay) → "quota_day": không gửi request, không chờ. 429 theo phút vẫn chờ rồi thử lại.
+  quota_day không có --fallback-model → exit 4, stdout {"error":"quota_day","model":…,"used":…,"limit":…,"reset_at":…,"tried":["gemini"]}.
+  --fallback-model <id>: chỉ khi model chính quota_day mới đọc lại đúng câu đó bằng model này; JSON thêm "model": <model phụ>,
+  "model_fallback": true. Không có env tự lùi. Ở --engine auto (make-reel) quota_day lùi sang engine kế như lỗi khác (ghi vào "errors").
 - Mọi engine ra WAV 48kHz mono 16-bit, đã cắt lặng đầu/cuối; --rate (0.9–1.1) áp bằng atempo.
 - Khoá đọc từ env, không có thì từ .env ở thư mục hiện tại hoặc thư mục cha gần nhất (dòng KEY=value). Không bao giờ in giá trị khoá.
-- Kết quả cache theo (engine, giọng, style, rate, ngôn ngữ, câu) ở ~/.cache/izi-mkt/tts/ (đổi bằng env IZI_CACHE_DIR) để khỏi tốn quota khi dựng lại.
-- Exit: 0 ok · 1 mọi engine lỗi · 2 sai tham số · 3 chọn engine cụ thể mà thiếu khoá.
-Env phụ: GEMINI_TTS_MODEL, ELEVENLABS_MODEL (mặc định eleven_v3), ELEVENLABS_VOICE_ID, IZI_TTS_DISABLE=edge,… (tắt engine); IZI_TTS_ORDER=gemini,chirp,elevenlabs (thứ tự riêng của auto, engine không có trong danh sách thì không dùng) — cả hai đọc từ env hoặc .env;
-IZI_*_BASE để trỏ API sang máy giả lập khi test.
+- Kết quả cache theo (engine, giọng, rate, ngôn ngữ, câu gửi đi, model) ở ~/.cache/izi-mkt/tts/ (đổi bằng env IZI_CACHE_DIR) để khỏi tốn quota khi dựng lại.
+- Exit: 0 ok · 1 mọi engine lỗi · 2 sai tham số · 3 chọn engine cụ thể mà thiếu khoá · 4 hết hạn mức ngày (quota_day).
+Env phụ: GEMINI_TTS_MODEL, GEMINI_TTS_DAILY_LIMIT, ELEVENLABS_MODEL (mặc định eleven_v3), ELEVENLABS_VOICE_ID, IZI_TTS_DISABLE=edge,… (tắt engine);
+IZI_TTS_ORDER=gemini,chirp,elevenlabs (thứ tự riêng của auto, engine không có trong danh sách thì không dùng) — đọc từ env hoặc .env;
+IZI_TTS_NOCACHE=1 (bỏ cache); IZI_*_BASE để trỏ API sang máy giả lập khi test.
+Python: synth_one / synthesize giữ nguyên tham số vị trí cũ; model=, fallback_model= là tham số keyword-only.
 """
-import argparse, base64, hashlib, json, os, re, shutil, struct, subprocess, sys, tempfile, time, urllib.error, urllib.request, wave
+import argparse, base64, datetime, hashlib, json, os, re, shutil, struct, subprocess, sys, tempfile, time, urllib.error, urllib.request, wave
 
 # Thứ tự engine của auto (SPEC §1.2) — sửa được.
 ENGINES = ["gemini", "chirp", "fpt", "elevenlabs", "edge"]
@@ -44,8 +58,6 @@ VOICES = {
              "en": ["en-US-AriaNeural", "en-US-GuyNeural"], "ja": ["ja-JP-NanamiNeural", "ja-JP-KeitaNeural"],
              "hi": ["hi-IN-SwaraNeural", "hi-IN-MadhurNeural"]},
 }
-# Câu dẫn diễn xuất cho Gemini (generateContent) theo ngôn ngữ; {style} và {text} được thay. Mặc định dùng mẫu tiếng Anh như tài liệu Google.
-STYLE_PROMPT = {l: "Say in a {style} tone: {text}" for l in LANGS}
 
 BASE = {
     "gemini": os.environ.get("IZI_GEMINI_BASE", "https://generativelanguage.googleapis.com"),
@@ -59,6 +71,13 @@ CACHE = os.path.join(os.environ.get("IZI_CACHE_DIR") or os.path.expanduser("~/.c
 
 class TTSError(Exception):
     pass
+
+
+class QuotaDay(TTSError):
+    """Hết hạn mức ngày của một model Gemini (đếm ≥ trần hoặc 429 PerDay)."""
+    def __init__(self, model, used, limit):
+        super().__init__(f"quota_day: {model} đã dùng {used}/{limit} hôm nay (giờ PT), mở lại {reset_at()}")
+        self.model, self.used, self.limit = model, used, limit
 
 
 # ---------- khoá ----------
@@ -206,8 +225,90 @@ def voice_pool(engine, lang):
     return base
 
 
+# ---------- hạn mức ngày Gemini ----------
+PT_TZ = "America/Los_Angeles"
+
+def pt_now():
+    """Giờ hiện tại theo America/Los_Angeles (Google reset hạn mức lúc 0:00 PT)."""
+    try:
+        from zoneinfo import ZoneInfo
+        return datetime.datetime.now(ZoneInfo(PT_TZ))
+    except Exception:  # không có tzdata: tự tính giờ mùa hè Mỹ (Chủ nhật thứ 2 tháng 3 → Chủ nhật đầu tháng 11, 2:00)
+        utc = datetime.timezone.utc; u = datetime.datetime.now(utc)
+        def sunday(month, k):
+            d = datetime.datetime(u.year, month, 1, tzinfo=utc); d += datetime.timedelta(days=(6 - d.weekday()) % 7)
+            return d + datetime.timedelta(weeks=k - 1)
+        dst = sunday(3, 2) + datetime.timedelta(hours=10) <= u < sunday(11, 1) + datetime.timedelta(hours=9)
+        return u.astimezone(datetime.timezone(datetime.timedelta(hours=-7 if dst else -8)))
+
+def reset_at():
+    """0:00 PT ngày mai, đổi sang giờ máy (ISO)."""
+    p = pt_now(); nxt = (p + datetime.timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+    try:
+        from zoneinfo import ZoneInfo
+        nxt = nxt.replace(tzinfo=ZoneInfo(PT_TZ))
+    except Exception:
+        pass
+    return nxt.astimezone().isoformat(timespec="seconds")
+
+def daily_limit():
+    try: return int(os.environ.get("GEMINI_TTS_DAILY_LIMIT") or get_key("GEMINI_TTS_DAILY_LIMIT") or 100)
+    except ValueError: return 100
+
+def _key_hash(key):
+    return hashlib.sha256((key or "").encode()).hexdigest()[:8]
+
+def _usage(update=None):
+    """Đọc (và sửa nguyên tử nếu có update(dict)) $IZI_CACHE_DIR/tts-usage.json: {"<khoá băm>|<model>|<ngày PT>": số request}."""
+    os.makedirs(CACHE, exist_ok=True)
+    path = os.path.join(CACHE, "tts-usage.json")
+    lk = open(os.path.join(CACHE, "tts-usage.lock"), "a+")
+    try:
+        try:
+            import fcntl; fcntl.flock(lk, fcntl.LOCK_EX)
+        except Exception:
+            pass
+        try: data = json.load(open(path, encoding="utf-8"))
+        except (OSError, ValueError): data = {}
+        if update:
+            today = pt_now().date(); keep = {str(today), str(today - datetime.timedelta(days=1))}
+            data = {k: v for k, v in data.items() if k.rsplit("|", 1)[-1] in keep}
+            update(data)
+            tmp = path + ".tmp%d" % os.getpid()
+            with open(tmp, "w", encoding="utf-8") as f: json.dump(data, f, indent=1)
+            os.replace(tmp, path)
+        return data
+    finally:
+        lk.close()
+
+def _ukey(key, model):
+    return f"{_key_hash(key)}|{model}|{pt_now().date()}"
+
+def usage_get(key, model):
+    return int(_usage().get(_ukey(key, model), 0))
+
+def usage_add(key, model, n=1, set_to=None):
+    k = _ukey(key, model)
+    def up(d): d[k] = int(set_to) if set_to is not None else int(d.get(k, 0)) + n
+    _usage(up)
+
+def usage_report(model=None):
+    key = get_key(KEYS["gemini"]) or ""
+    kh, day, lim = _key_hash(key), str(pt_now().date()), daily_limit()
+    models = {}
+    for k, v in _usage().items():
+        h, m, d = k.split("|", 2) if k.count("|") >= 2 else ("", "", "")
+        if h == kh and d == day and (not model or m == model): models[m] = {"used": int(v), "limit": lim}
+    if model and model not in models: models[model] = {"used": 0, "limit": lim}
+    return {"day": day, "tz": PT_TZ, "reset_at": reset_at(), "models": models}
+
+def _is_per_day(raw):
+    return re.search(rb"PerDay|per[ _-]?day", raw or b"", re.I) is not None
+
+
 # ---------- engine ----------
-def _gemini_model(key):
+def _gemini_model(key, override=None):
+    if override: return override
     m = os.environ.get("GEMINI_TTS_MODEL") or get_key("GEMINI_TTS_MODEL")
     if m: return m
     cf = os.path.join(CACHE, "gemini-tts-model")
@@ -236,21 +337,35 @@ def _gemini_model(key):
         pass
     return best
 
-def _gemini(text, lang, voice, style, out_raw):
+def gemini_text(text, style):
+    """Style → thẻ inline đầu câu (Gemini). Trả (câu gửi đi, warnings)."""
+    style = (style or "").strip()
+    if not style: return text, []
+    if not style.isascii(): return text, ["style_non_english_dropped"]
+    if text.lstrip().startswith("["): return text, []
+    return f"[{style}] {text}", []
+
+def _gemini(text, lang, voice, style, out_raw, model=None):
+    """text đã có thẻ inline (style xử lý ở synth_one). model = model thực dùng."""
     key = get_key(KEYS["gemini"])
-    model = _gemini_model(key)
-    prompt = STYLE_PROMPT.get(lang, STYLE_PROMPT["en"]).format(style=style, text=text) if style else text
-    body = {"contents": [{"parts": [{"text": prompt}]}],
+    explicit = bool(model)
+    model = _gemini_model(key, model)
+    lim = daily_limit(); used = usage_get(key, model)
+    if used >= lim: raise QuotaDay(model, used, lim)
+    body = {"contents": [{"parts": [{"text": text}]}],
             "generationConfig": {"responseModalities": ["AUDIO"],
                                  "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}}
     url = f"{BASE['gemini']}/v1beta/models/{model}:generateContent"
     for attempt in range(3):
         st, raw, hd = http("POST", url, {"x-goog-api-key": key}, body, timeout=120)
+        if st == 429 and _is_per_day(raw):  # hết hạn mức ngày: không chờ, đặt bộ đếm = trần
+            usage_add(key, model, set_to=max(lim, used)); raise QuotaDay(model, max(lim, used), lim)
         d = _retry_delay(st, raw, hd)
         if d is not None and d <= 60 and attempt < 2:
             sys.stderr.write(f"gemini: quota (429), đợi {d:.0f}s rồi thử lại\n"); time.sleep(d + 1); continue
         break
-    if st in (400, 404) and not os.environ.get("GEMINI_TTS_MODEL"):
+    if st == 200: usage_add(key, model)
+    if st in (400, 404) and not explicit and not os.environ.get("GEMINI_TTS_MODEL"):
         try: os.remove(os.path.join(CACHE, "gemini-tts-model"))  # model cũ có thể đã bị gỡ — lần sau dò lại
         except OSError: pass
     if st != 200: raise TTSError(_err_text(st, raw))
@@ -344,21 +459,19 @@ def plan(lang, engine="auto"):
     order = [x.strip() for x in (get_key("IZI_TTS_ORDER") or "").split(",") if x.strip() in ENGINES] or ENGINES
     return [e for e in order if engine_status(e, lang)[0]]
 
-def synth_one(engine, text, lang, out, voice="", style="", rate=1.0):
-    """Đọc bằng đúng một engine → out (WAV 48k mono). Trả dict; lỗi → TTSError. Có cache."""
-    ok, why = engine_status(engine, lang)
-    if not ok: raise TTSError(why)
-    v = voice_for(engine, lang, voice)
-    h = hashlib.sha1(json.dumps([engine, v, style if engine == "gemini" else "", round(float(rate or 1), 3), lang, text,
-                                 os.environ.get("GEMINI_TTS_MODEL", "") if engine == "gemini" else ""], ensure_ascii=False).encode()).hexdigest()
+def _synth_cached(engine, text, lang, out, v, style, rate, model):
+    """Một lần đọc (một engine, một model) có cache. model chỉ dùng cho gemini (model thực dùng, nằm trong khoá cache)."""
+    h = hashlib.sha1(json.dumps([engine, v, "", round(float(rate or 1), 3), lang, text, model or ""], ensure_ascii=False).encode()).hexdigest()
     cdir = os.path.join(CACHE, "tts"); cw = os.path.join(cdir, h + ".wav")
     if os.path.exists(cw) and os.path.getsize(cw) > 100 and not os.environ.get("IZI_TTS_NOCACHE"):
         shutil.copy(cw, out)
-        return {"engine": engine, "voice": v, "duration": round(wav_duration(out), 3), "cached": True}
+        r = {"engine": engine, "voice": v, "duration": round(wav_duration(out), 3), "cached": True}
+        if model: r["model"] = model
+        return r
     tmp = tempfile.mkdtemp(prefix="tts-")
     try:
         raw = os.path.join(tmp, "raw." + ("mp3" if engine in ("fpt", "elevenlabs", "edge") else "wav"))
-        extra = IMPL[engine](text, lang, v, style, raw)
+        extra = IMPL[engine](text, lang, v, style, raw, model) if engine == "gemini" else IMPL[engine](text, lang, v, style, raw)
         dur = ffmpeg_normalize(raw, out, rate)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -367,20 +480,43 @@ def synth_one(engine, text, lang, out, voice="", style="", rate=1.0):
     except OSError:
         pass
     r = {"engine": engine, "voice": v, "duration": round(dur, 3), "cached": False}
-    if engine == "gemini" and extra: r["model"] = extra
+    if engine == "gemini" and (extra or model): r["model"] = extra or model
     return r
 
-def synthesize(text, lang, out, engine="auto", voice="", style="", rate=1.0):
-    """auto: thử lần lượt; trả dict JSON của CLI. Không engine nào được → TTSError (kèm tried/errors)."""
+def synth_one(engine, text, lang, out, voice="", style="", rate=1.0, *, model=None, fallback_model=None):
+    """Đọc bằng đúng một engine → out (WAV 48k mono). Trả dict; lỗi → TTSError (hết hạn mức ngày: QuotaDay). Có cache.
+    Gemini: style → thẻ inline; model= chọn model (mặc định GEMINI_TTS_MODEL / ListModels); fallback_model= chỉ dùng khi model chính quota_day."""
+    ok, why = engine_status(engine, lang)
+    if not ok: raise TTSError(why)
+    v = voice_for(engine, lang, voice)
+    if engine != "gemini":
+        return _synth_cached(engine, text, lang, out, v, style, rate, None)
+    send, warnings = gemini_text(text, style)
+    m = _gemini_model(get_key(KEYS["gemini"]), model)
+    try:
+        r = _synth_cached(engine, send, lang, out, v, "", rate, m)
+    except QuotaDay:
+        if not fallback_model or fallback_model == m: raise
+        sys.stderr.write(f"tts: {m} hết hạn mức ngày — đọc câu này bằng model phụ {fallback_model}\n")
+        r = _synth_cached(engine, send, lang, out, v, "", rate, fallback_model)
+        r["model_fallback"] = True
+    if warnings: r["warnings"] = warnings
+    return r
+
+def synthesize(text, lang, out, engine="auto", voice="", style="", rate=1.0, *, model=None, fallback_model=None):
+    """auto: thử lần lượt; trả dict JSON của CLI. Không engine nào được → TTSError (kèm tried/errors).
+    Chọn đúng engine gemini mà hết hạn mức ngày → QuotaDay (CLI exit 4); ở auto thì lùi sang engine kế."""
     tried, errors = [], {}
     for e in plan(lang, engine):
         tried.append(e)
         try:
-            r = synth_one(e, text, lang, out, voice, style, rate)
+            r = synth_one(e, text, lang, out, voice, style, rate, model=model, fallback_model=fallback_model)
             r.update({"fallback": e == "edge" and engine == "auto", "tried": tried, "out": out})
             if errors: r["errors"] = errors
             return r
         except TTSError as ex:
+            if isinstance(ex, QuotaDay) and engine != "auto":
+                ex.tried = tried; raise
             errors[e] = str(ex); sys.stderr.write(f"tts: {e} lỗi — {ex}\n")
     err = TTSError("không engine nào đọc được" + ("" if tried else " (không có engine khả dụng — thiếu khoá và chưa cài edge-tts)"))
     err.tried, err.errors = tried, errors
@@ -393,7 +529,12 @@ def main():
     ap.add_argument("--engine", default="auto", choices=["auto"] + ENGINES)
     ap.add_argument("--voice", default=""); ap.add_argument("--style", default=""); ap.add_argument("--rate", type=float, default=1.0)
     ap.add_argument("--list", action="store_true", help="liệt kê engine + giọng gợi ý cho --lang (JSON)")
+    ap.add_argument("--model", default=None, help="model Gemini cho lần gọi này (engine khác bỏ qua)")
+    ap.add_argument("--fallback-model", default=None, help="model Gemini phụ, chỉ dùng khi model chính hết hạn mức ngày (chỉ cho tập đệm)")
+    ap.add_argument("--usage", action="store_true", help="in hạn mức ngày đã dùng của khoá Gemini (JSON)")
     a = ap.parse_args()
+    if a.usage:
+        print(json.dumps(usage_report(a.model), ensure_ascii=False)); return 0
     if a.list:
         res = {}
         for e in ENGINES:
@@ -409,7 +550,11 @@ def main():
             return 3 if why.startswith("thiếu") else 1
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     try:
-        r = synthesize(a.text, a.lang, a.out, a.engine, a.voice, a.style, a.rate)
+        r = synthesize(a.text, a.lang, a.out, a.engine, a.voice, a.style, a.rate, model=a.model, fallback_model=a.fallback_model)
+    except QuotaDay as ex:
+        print(json.dumps({"error": "quota_day", "model": ex.model, "used": ex.used, "limit": ex.limit, "reset_at": reset_at(),
+                          "tried": getattr(ex, "tried", ["gemini"])}, ensure_ascii=False))
+        return 4
     except TTSError as ex:
         print(json.dumps({"error": str(ex), "tried": getattr(ex, "tried", []), "errors": getattr(ex, "errors", {})}, ensure_ascii=False))
         return 1
