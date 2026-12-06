@@ -123,6 +123,64 @@ for i,t in enumerate((s0+0.05, s0+d-0.1)):
 a=Image.open("m0.png").convert("L").crop((0,1500,1080,1900)); b=Image.open("m1.png").convert("L").crop((0,1500,1080,1900))
 assert ImageChops.difference(a,b).getbbox() is not None'
 
+echo "== chữ text to/giữa khung, biến thể hook có hình riêng, xuống dòng cân (0.4.2)"
+t "tương thích ngược: reel cũ → text_style title/top, hook_frame0_big=false, biến thể dùng hình cảnh 1" py 'import json; r=json.load(open("o/render.json"))
+assert r["hook_frame0_big"] is False and r["scenes"][0]["text_style"]=="title" and r["scenes"][0]["text_pos"]=="top", r["scenes"][0]
+assert r["scenes"][1]["text_style"] is None and r["variants"][0]["src"]=="portrait.mp4" and r["variants"][0]["text_style"]=="title", r["variants"]'
+ffmpeg -hide_banner -loglevel error -y -f lavfi -i "color=c=0x224466:size=1080x1920" -frames:v 1 solid.png
+ffmpeg -hide_banner -loglevel error -y -f lavfi -i "color=c=0x664422:size=1080x1920" -frames:v 1 solid2.png
+cat > reel-big.json <<'EOF3'
+{"lang": "vi", "captions": {"hook_style": "big", "size": 84},
+ "scenes": [
+  {"src": "solid.png", "say": "Tới sớm mà vẫn bị ghi trễ?", "text": "Tới sớm 7 phút vẫn bị ghi trễ?"},
+  {"src": "solid.png", "say": "Đáp án là gì?", "text": "3", "text_style": "big", "text_size": 360},
+  {"card": {"text": "Câu này chọn A hay B? Bình luận đáp án của bạn nhé"}, "dur": 1.2, "text": "Tiêu đề", "text_pos": "bottom"}],
+ "hooks": [{"text": "Chủ quán ơi, coi cái này", "say": "Chủ quán ơi, coi cái này.", "src": "solid2.png", "zoom": "in", "text_pos": "bottom"},
+           {"text": "Chỉ đổi chữ", "text_style": "title"}]}
+EOF3
+python3 "$V/make-reel.py" reel-big.json bigd/out.mp4 --dry-run --hook-variants >bigd.txt 2>"$T/last.log"
+t "--dry-run: text_style/text_pos từng cảnh, hook_style áp cảnh 1, biến thể có src riêng" py 'import json; j=json.loads(open("bigd.txt").read().strip().splitlines()[-1])
+assert [(s["text_style"],s["text_pos"]) for s in j["scenes"]]==[("big","center"),("big","center"),("title","bottom")], j["scenes"]
+assert j["hook_frame0_big"] is True, j
+h=j["hook_variants"]; assert h[0]["src"]=="solid2.png" and (h[0]["text_style"],h[0]["text_pos"])==("big","bottom"), h
+assert h[1]["src"]=="solid.png" and h[1]["text_style"]=="title", h
+assert "[big · center · 134px]" in open("bigd.txt").read() and "[big · center · 360px]" in open("bigd.txt").read()'
+t "render big + --hook-variants: exit 0, render.json hook_frame0_big, variants có src/frame0_big" bash -c 'python3 "$0/make-reel.py" reel-big.json big/out.mp4 --no-tts --hook-variants >/dev/null && python3 -c "
+import json; r=json.load(open(\"big/render.json\")); v=r[\"variants\"]
+assert r[\"hook_frame0_big\"] is True and [s[\"text_style\"] for s in r[\"scenes\"]]==[\"big\",\"big\",\"title\"], r[\"scenes\"]
+assert v[0][\"src\"]==\"solid2.png\" and v[0][\"frame0_big\"] is True and v[1][\"frame0_big\"] is False and all(\"error\" not in x for x in v), v"' "$V"
+t "frame 0: chữ big nằm giữa khung (vùng 30–56% có chữ trắng, mép trên 5–25% không), không tràn ngang" py 'import subprocess
+from PIL import Image
+subprocess.run(["ffmpeg","-y","-loglevel","error","-i","big/out.mp4","-frames:v","1","bf0.png"],check=True)
+im=Image.open("bf0.png").convert("RGB"); W,H=im.size; px=im.load()
+def white(y0,y1,x0=0,x1=None):
+    x1=x1 or W; return sum(1 for y in range(int(y0*H),int(y1*H),3) for x in range(x0,x1,3) if min(px[x,y])>235)
+c=white(0.30,0.56); top=white(0.05,0.25); edge=white(0,1,0,int(W*0.04))+white(0,1,int(W*0.96),W)
+assert c>2500 and top<50 and edge==0, (c,top,edge)'
+t "biến thể hook có hình riêng: frame 0 out-h2 khác màu nền out.mp4; h3 cùng hình cảnh 1" py 'import subprocess
+from PIL import Image
+for f in ("big/out.mp4","big/out-h2.mp4","big/out-h3.mp4"):
+    subprocess.run(["ffmpeg","-y","-loglevel","error","-i",f,"-frames:v","1",f.replace("/","_")+".png"],check=True)
+p=lambda f: Image.open(f).convert("RGB").getpixel((40,1880))
+a,b,c=p("big_out.mp4.png"),p("big_out-h2.mp4.png"),p("big_out-h3.mp4.png")
+assert abs(a[0]-b[0])>40 and abs(a[0]-c[0])<12, (a,b,c)'
+t "xuống dòng cân: không treo từ 1 ký tự cuối dòng, dòng dài gần bằng nhau (card + big)" python3 -c '
+import importlib.util as u,sys; s=u.spec_from_file_location("mr",sys.argv[1]); m=u.module_from_spec(s); s.loader.exec_module(m)
+from PIL import ImageFont
+f=m.pick_font("", "vi", ["Câu này chọn A hay B"], ".").get(96)
+for txt,mw in (("Câu này chọn A hay B? Bình luận đáp án của bạn nhé",700),("Tới sớm mà vẫn bị ghi trễ chọn A",620),("Đáp án đúng là A",520)):
+    toks,sep=m.tokens_of(txt,"vi"); L=m.wrap_balanced(toks,sep,f,mw); G=m.wrap_tokens(toks,sep,f,mw)
+    assert sum(L,[])==toks and len(L)==len(G), (L,G)
+    assert not any(m._short_word(l[-1]) for l in L[:-1]) and not any(len(l)==1 and m._short_word(l[0]) for l in L), L
+    w=[f.getlength(sep.join(l)) for l in L]; assert max(w)<=mw and (len(w)<2 or min(w)/max(w)>0.45), (L,w)
+' "$V/make-reel.py"
+py 'import json; r=json.load(open("reel-big.json")); r["scenes"][1]["text_style"]="huge"; json.dump(r,open("reel-badstyle.json","w"),ensure_ascii=False)'
+python3 "$V/make-reel.py" reel-badstyle.json bs/out.mp4 --dry-run >"$T/last.log" 2>&1; rc=$?
+[ $rc -eq 2 ] && grep -q "cảnh 2: text_style" "$T/last.log" && ok "text_style sai → exit 2" || bad "text_style sai → exit 2 (rc=$rc)"
+py 'import json; r=json.load(open("reel-big.json")); r["hooks"][0]["src"]="khong-co.png"; json.dump(r,open("reel-badhook.json","w"),ensure_ascii=False)'
+python3 "$V/make-reel.py" reel-badhook.json bh/out.mp4 --dry-run --hook-variants >"$T/last.log" 2>&1; rc=$?
+[ $rc -eq 2 ] && grep -q "hooks\[0\]: không thấy file nguồn" "$T/last.log" && ok "hooks[i].src thiếu file → exit 2 trước khi render" || bad "hooks[i].src thiếu → exit 2 (rc=$rc)"
+
 echo "== bỏ nhạc / chỉ ảnh / lỗi đầu vào"
 py 'import json; r=json.load(open("reel.json")); r.pop("music"); r.pop("hooks"); json.dump(r,open("reel-nomusic.json","w"),ensure_ascii=False)'
 t "không nhạc → cờ no_music" bash -c 'python3 "$0/make-reel.py" reel-nomusic.json nm/out.mp4 --no-tts >/dev/null && python3 -c "import json; r=json.load(open(\"nm/render.json\")); assert \"no_music\" in r[\"flags\"], r[\"flags\"]"' "$V"

@@ -4,7 +4,7 @@ Hỏi đầu tiên: **người xem có dừng lướt và có nhìn ra AI không
 
 | Trục | Điểm | Sàn (50%) | Kiểm thế nào |
 |---|---|---|---|
-| **Dừng lướt** | 30 | 15 | Video: frame 0 có hook (chữ ≤8 từ, hình gây tò mò/đồng cảm, đang chuyển động); lời ≤1,5s đầu nêu tình huống của người xem; cắt ≤2s (`render.json` `max_shot_len`); có chuyển động/thao tác thật; mang lại giải trí **hoặc** giá trị đáng lưu; `brief.md` trả lời được "Ai sẽ gửi cho ai, vì sao". Bài chữ: dòng 1 dừng được, giọng một người chứ không giọng brand, mở ra reply. |
+| **Dừng lướt** | 30 | 15 | Video: frame 0 có hook (chữ ≤8 từ, hình gây tò mò/đồng cảm, đang chuyển động); lời ≤1,5s đầu nêu tình huống của người xem; cắt ≤2s (`render.json` `max_shot_len`); có chuyển động/thao tác thật; mang lại giải trí **hoặc** giá trị đáng lưu; `brief.md` trả lời được "Ai sẽ gửi cho ai, vì sao"; soát hình S1–S5 (mục dưới — trừ điểm, không trượt cứng). Bài chữ: dòng 1 dừng được, giọng một người chứ không giọng brand, mở ra reply. |
 | **Không nhìn ra AI** | 20 | 10 | Không dính A1–A10; giọng engine ≠ edge (hoặc có dòng `EDGE_OK:` video ghi theo lời dặn của điều phối — A2); có nhạc; ảnh tĩnh ≤30% thời lượng; `loc.md` (bài chữ và caption: mục `## Loc` — **mọi** bài chữ, kể cả tiếng Việt) có `VERDICT: NATURAL` hoặc `REWRITTEN`. Bài chữ: không cụm "văn AI", không ảnh có badge. |
 | **Đúng sản phẩm** | 15 | 8 | Mọi tính năng nêu đã `merged` trong `qa/FEATURES.md` (hoặc giai đoạn `pre` ghi rõ "sắp có"); số liệu có nguồn trong mục "Nguồn / dữ kiện đã kiểm"; không hứa thời điểm chưa chốt; tên app, giá, nền tảng đúng STATE. Không tìm được nguồn → trừ 5/điểm thiếu. |
 | **Đúng luật** | 20 | 10 | **Đúng kênh, đúng ngôn ngữ**: viết bằng `NGÔN NGỮ` của kênh (cột Tài khoản/Kênh trong `mkt/CHANNELS.md`, `NƯỚC`/`NGÔN NGỮ` trong STATE), dành cho người nước đó — sai = REQUEST_CHANGES ngay; CHANNELS.md "Điều cấm nói" + từ cấm STRATEGY.md; giới hạn ký tự/định dạng kênh; ảnh/nhạc/b-roll/footage có dòng trong `assets/SOURCES.md` / `assets/music/LIBRARY.md` / `footage/LOG.md`; cờ AI đúng CHANNELS.md mục Công bố AI; nhãn quảng cáo khi là nội dung KOC; `needs_human` đúng khi chạm giá/đối thủ/tiền/y tế. |
@@ -32,6 +32,20 @@ Hỏi đầu tiên: **người xem có dừng lướt và có nhìn ra AI không
 
 `render.json` thiếu hoặc không do `make-reel.py` sinh (clip cũ dựng bằng `make-short.py`) → coi như A3 + A8, trả về video agent dựng lại bằng `make-reel.py`.
 
+## Soát hình S1–S5 (mềm — trừ điểm trục Dừng lướt, không trượt cứng)
+
+Đo trên `contact.png` (từng khung, đối chiếu lời/chữ cùng giây trong `out.txt`/`reel.json`), frame 0, `cover.png`, `render.json` `scenes[].src`, `assets/SOURCES.md`, `videos/STYLE.md` + `render.json` của các video trước cùng app. Ghi dòng `HÌNH: none | S1 cảnh 3, S2 cảnh 5…` trong kết luận; mỗi lỗi kèm vị trí ở "Phải sửa" (dù tổng ≥80 vẫn nên sửa trước khi đăng nếu trừ ≥6).
+
+| Mã | Lỗi | Trừ |
+|---|---|---|
+| **S1** | Cú b-roll không khớp **nghĩa** lời/chữ của cảnh đó (giờ ngày/đêm, nơi chốn, hành động) — chỉ gần từ khoá | −3/cú (tối đa −9) |
+| **S2** | Trong hình có tiền nước ngoài (USD, xu Mỹ…) khi nói tiền VND/KRW; biển/chữ tiếng Anh hoặc chữ Latin khi bối cảnh VN/KR (trừ khi đúng bối cảnh); người/cảnh rõ phương Tây làm nhân vật VN/KR | −5/lỗi (tối đa −10) |
+| **S3** | Frame 0 hoặc cover dùng lại clip đã ở frame 0 của video trước cùng app trong 30 ngày; một clip b-roll dùng >2 video/tuần | −4 |
+| **S4** | Cover không theo kiểu cover series trong STRATEGY (chữ to, nhận diện series) — vd chỉ là frame 0 có mảnh phụ đề | −3 |
+| **S5** | Ảnh/màn app đọc không được trên điện thoại (thu quá nhỏ) hoặc còn dữ liệu demo/QA chưa crop | −3/cảnh (tối đa −6) |
+
+Ưu tiên nguồn hình khi sửa: footage thật `footage/INBOX` > quay màn hình app > b-roll châu Á đúng nước.
+
 ## Cách chấm một video
 
 1. Đọc `brief.md` (khuôn, SW-xxx, hook, "ai gửi cho ai"), `loc.md`, `script.md`, `caption.md`, `render.json`.
@@ -39,13 +53,15 @@ Hỏi đầu tiên: **người xem có dừng lướt và có nhìn ra AI không
 3. Trích frame 0: `bash mkt/bin/video/screenrec.sh frame out.mp4 0 /tmp/f0.png` (hoặc `ffmpeg -ss 0 -i out.mp4 -frames:v 1`) — chữ hook có ngay, hình có chuyển động (so với frame 0,5s).
 4. `ffprobe`: 1080×1920, thời lượng; có `out-h2.mp4`/`out-h3.mp4`.
 5. Đếm khuôn tuần trong `videos/STYLE.md`; grep hook 30 ngày trong `posts/` + `videos/*/hooks.md`.
-6. Chấm 5 trục, ghi A-x dính vào `AI_LOOK:`.
+6. Soát hình S1–S5 từng cú trên `contact.png` (mục trên), ghi `HÌNH:`.
+7. Chấm 5 trục, ghi A-x dính vào `AI_LOOK:`.
 
 ## Ghi kết luận `mkt/reviews/<ID>.md`
 
 ```
 ID: V-012 · Kênh: tiktok · Khuôn: V2 · Điểm: 84 (Dừng 25 · AI 17 · SP 13 · Luật 18 · HQ 11)
 AI_LOOK: none | A3, A4
+HÌNH: none | S1 cảnh 3 (đêm mà lời nói 7 giờ sáng), S2 cảnh 5 (tờ USD)
 VERDICT: APPROVE | REQUEST_CHANGES | HOLD (needs_human)
 Phải sửa: (chỉ khi REQUEST_CHANGES, mỗi dòng một việc cụ thể, kèm vị trí — vd "A3: cảnh 4 ảnh tĩnh 3,1s → thay bằng screenrec thao tác chấm công")
 Nên sửa: (không chặn)

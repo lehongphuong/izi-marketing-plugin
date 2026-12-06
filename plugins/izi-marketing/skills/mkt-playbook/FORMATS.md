@@ -18,7 +18,7 @@ Mục tiêu: người xem **không nhìn ra AI**, dừng lướt, gửi cho bạ
 
 | Đoạn | Thời gian | Làm gì |
 |---|---|---|
-| Hook | 0–1,5s | Frame 0 đã có chữ hook (≤8 từ) **và** hình đang chuyển động — không fade-in, không logo, không màn đen. Lời hook ≤1,5s nêu tình huống của người xem. |
+| Hook | 0–1,5s | Frame 0 đã có chữ hook (≤8 từ) **và** hình đang chuyển động — không fade-in, không logo, không màn đen. Lời hook ≤1,5s nêu tình huống của người xem. Chữ hook **to giữa khung**: `captions.hook_style: "big"` (hoặc cảnh 1 `"text_style": "big"`) — không để chữ hook là tiêu đề nhỏ ở mép trên. |
 | Bối cảnh / căng thẳng | 1,5–6s | Vì sao người xem phải ở lại: chuyện gì sắp xảy ra, câu hỏi chưa có đáp án. |
 | Thân | 6–35s | Mỗi cú ≤2s (`max_shot: 2.0`), mỗi ý ≤4s. Cảnh thật có chuyển động: quay màn hình app có thao tác, footage người thật, b-roll. Ảnh tĩnh ≤30% thời lượng, card chữ ≤25%. |
 | Payoff | 2–4s | Kết quả, đáp án, cú twist — phần người xem sẽ gửi cho bạn. |
@@ -26,9 +26,10 @@ Mục tiêu: người xem **không nhìn ra AI**, dừng lướt, gửi cho bạ
 
 - **Độ dài**: 15–45s, ưu tiên 20–30s; Shorts ≤60s. Vượt 45s → `render.json` cờ `over_45s` (reviewer trừ điểm Hiệu quả).
 - **Nhạc**: luôn có nhạc nền từ `mkt/assets/music/LIBRARY.md` (mood theo brief), `volume_db` khoảng −20, `duck: true` (nhạc nhỏ xuống khi có lời). Thiếu nhạc = A4, trừ khuôn V8 giữ âm gốc.
-- **Phụ đề**: kiểu CapCut — cụm 2–3 từ (`captions.max_words: 3`), chữ to, viền, từ khoá tô màu `highlight` theo BRAND, đặt giữa khung (`pos: center`) hoặc theo brief; không phụ đề cả câu dài. Chữ tiêu đề cảnh (`text`) ≤2 dòng ở trên.
+- **Phụ đề**: kiểu CapCut — cụm 2–3 từ (`captions.max_words: 3`), chữ to, viền, từ khoá tô màu `highlight` theo BRAND, đặt giữa khung (`pos: center`) hoặc theo brief; không phụ đề cả câu dài. Chữ tiêu đề cảnh (`text`) ≤2 dòng ở trên; chữ cần to (hook, số đếm ngược quiz, đáp án) → cảnh ghi `"text_style": "big"` (to ~1,6× phụ đề, giữa khung), `"text_pos": "top|center|bottom"`, `"text_size": <px>` (vd số đếm `360`); máy tự xuống dòng cân, không để từ 1 ký tự ("A") treo cuối dòng.
 - **Giọng**: engine `auto` (Gemini → Chirp 3 HD → FPT → ElevenLabs → edge dự phòng), chọn **chung cả reel**; người kể theo dòng `GIỌNG:` của STATE (nguồn duy nhất, hơn STRATEGY); nhiều vai (V1, V10, series) → giọng theo cảnh qua map `voices` của reel + `voice.role` từng cảnh (mục Series & nhân vật); tốc độ `rate: 1.0` (không tăng tốc). edge-tts chỉ khi điều phối chấp nhận (REVIEW.md A2).
-- **3 biến thể hook** mỗi video (`hooks` trong `reel.json`, dựng bằng `make-reel.py --hook-variants` → `out-h2.mp4`, `out-h3.mp4`).
+- **3 biến thể hook** mỗi video (`hooks` trong `reel.json`, dựng bằng `make-reel.py --hook-variants` → `out-h2.mp4`, `out-h3.mp4`). Biến thể khác nhau cả **hình** frame 0 khi được: `hooks[i]` ghi `src` (+ `in`/`out`/`fit`/`zoom`, `text_pos`/`text_size`/`text_style`) → cảnh 1 riêng, phần sau dùng lại.
+- **B-roll khớp nghĩa**: mỗi cú khớp nghĩa lời/chữ cảnh đó (ngày/đêm, nơi chốn, hành động), không chỉ gần từ khoá; không tiền nước ngoài khi nói VND/KRW, không biển/chữ Latin hay người rõ phương Tây làm nhân vật VN/KR (trừ khi đúng bối cảnh); frame 0/cover không trùng clip frame 0 của video trước cùng app trong 30 ngày, một clip b-roll ≤2 video/tuần; màn app đọc được trên điện thoại, crop bỏ dữ liệu demo/QA (REVIEW.md S1–S5).
 - **Ảnh app**: ảnh chụp màn hình thật từ `qa/evidence/screens/` (đã có dữ liệu demo), cắt đúng vùng đang nói, luôn có chuyển động (zoom/pan); không dùng màn rỗng. Ưu tiên quay màn hình (`screenrec.sh`) hơn ảnh.
 - Phim lemo-opuscar (`F-xxx`): không dùng cho TikTok/Reels/Shorts/kênh video chính (toàn hình dựng, dính A8 `no_real_footage`); chỉ cho blog/landing/store khi strategist ghi trong CALENDAR.
 
@@ -197,11 +198,11 @@ Cấm trong lời đọc (`say`), chữ trên hình (`text`, `hooks`), caption, 
 ## Luật hình ảnh
 
 - **Không badge phủ khung** (A1): không "MOCKUP", "DỰNG LẠI", "ảnh minh hoạ", "demo", "개발 중 화면", "예시 상황이에요", "sample"… trên hình. Cần công bố thì công bố đúng chỗ: caption + cờ nền tảng (CHANNELS.md mục Công bố AI).
-- Thứ tự ưu tiên nguồn hình: **quay màn hình app thật** (`screenrec`) > **footage người thật** (`footage/INBOX`) > **b-roll có giấy phép** (`broll.py`, ghi `assets/SOURCES.md`) > ảnh chụp app thật (mockup designer chỉ khi app chưa có màn đó) > card.
+- Thứ tự ưu tiên nguồn hình: **quay màn hình app thật** (`screenrec`) > **footage người thật** (`footage/INBOX`) > **b-roll có giấy phép** (`broll.py`, ghi `assets/SOURCES.md`) > ảnh chụp app thật (mockup designer chỉ khi app chưa có màn đó) > card. Cảnh đời thường (người, quán, phố, tiền) thì footage thật INBOX > b-roll **châu Á đúng nước** (thêm từ khoá nước: "vietnam"/"korea"); b-roll phương Tây chỉ khi hình không lộ người/chữ/tiền (REVIEW.md S2).
 - Mockup chỉ khi app chưa có màn đó; không đặt nhãn trên hình; caption thêm một câu "giao diện đang hoàn thiện".
 - Cấm dựng ảnh giả giao diện app khác/đối thủ, giả giao diện Zalo/Messenger/KakaoTalk, giả bình luận, giả số view/đánh giá.
 - Mỗi video ≥1 cảnh nguồn video thật (A8); ảnh tĩnh ≤30% (A3); card chữ ≤25% (A9).
-- Cover: frame có chữ hook to (hoặc designer làm), không badge.
+- Cover: theo kiểu cover series trong STRATEGY (chữ to, nhận diện series — designer làm, hoặc frame 0 khi cảnh 1 dùng `text_style: "big"`), không phải frame 0 chỉ có mảnh phụ đề; không badge.
 
 ## Bài chữ (Threads / X / Facebook / LinkedIn)
 
