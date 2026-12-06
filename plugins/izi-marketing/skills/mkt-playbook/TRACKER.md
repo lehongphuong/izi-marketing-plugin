@@ -11,7 +11,10 @@ mkt/
   POSTS.md              bảng tổng 1 dòng/bài (publisher cập nhật trạng thái)
   posts/P-001-<slug>.md writer: nội dung + hook + CTA + UTM + nhật ký review (+ mục `## Loc` của localizer)
   videos/V-001-<slug>/  creative/video/localizer: brief.md, script.md, loc.md, reel.json, rec/, out*.mp4, contact.png, render.json… (mục videos/ dưới)
-  videos/STYLE.md       creative/video: bảng khuôn V1–V10 đã dùng (xoay khuôn)
+  videos/F-007-<slug>/  tập phim (chế độ series): director dựng, showrunner viết SCRIPT.md — file và định dạng ở SERIES.md (mục thư mục tập); tóm tắt ở mục `videos/F-xxx-<slug>/` dưới
+  videos/L-001-<slug>/  phim đinh lemo-opuscar cho blog/landing/store (video): kèm `STYLE` (trước 0.5.0 dùng `F-xxx`, nay đổi để không trùng tập phim)
+  videos/STYLE.md       creative/video: bảng khuôn V1–V10 đã dùng (xoay khuôn — chỉ make-reel, không ghi tập phim)
+  series/               sổ phim (chế độ series): SERIES.json, BIBLE.md, SEASON-<s>.md, weeks/WK-<nn>.md, characters/<id>.md, CONTINUITY.md, FACTS.tsv, COST.md, library/, casting/, voice-cast/, archive/ — ai ghi gì và định dạng: SERIES.md (CONTINUITY/FACTS/INDEX/COST chỉ `series.py merge` ghi)
   swipe/                creative: SWIPE.md (kho mẫu video đang thắng SW-xxx) + frames/SW-xxx.jpg
   creative/             creative: HOOKS.md (kho hook), COMMENTS.md (engager gom bình luận hay → V3)
   koc/                  koc: PIPELINE.md, CODES.md, BRIEF.md, TEMPLATES.md, msgs/K-xxx.md
@@ -22,9 +25,9 @@ mkt/
   assets/broll/         broll.py: <provider>-<id>.mp4 (gitignore; nguồn ghi assets/SOURCES.md)
   aso/                  aso: KEYWORDS.md, listing-ios.md, listing-android.md, RANK_LOG.md
   community/            community: TARGETS.md (nhóm/diễn đàn), QUEUE.md (bài chờ người thật đăng)
-  reviews/P-001.md      reviewer: điểm 5 trục + AI_LOOK + APPROVE/REQUEST_CHANGES (REVIEW.md)
+  reviews/P-001.md      reviewer: điểm 5 trục + AI_LOOK + APPROVE/REQUEST_CHANGES (REVIEW.md); tập phim `reviews/F-007.md` (5 trục tập phim + HARD P1–P8), dàn tuần `reviews/WK-02.md` (REVIEW.md mục Tập phim, Dàn tuần)
   research/<tuần>.md    researcher: đối thủ, từ khoá, câu hỏi người dùng đang hỏi, chính sách (trend định dạng/âm thanh → swipe/)
-  METRICS.md            analyst: số theo tuần theo kênh (bảng); WEEKLY_REPORT.md: báo cáo tuần gần nhất
+  METRICS.md            analyst: số theo tuần theo kênh (bảng) + `## Phim theo tập` (chế độ series); WEEKLY_REPORT.md: báo cáo tuần gần nhất (+ `## Phim`)
   PRODUCT_FEEDBACK.md   engager/aso: câu hỏi/than phiền/yêu cầu tính năng từ người dùng → đầu vào cho /team (định dạng ở mục "Nối với izi-scout và izi-team")
   T0_RESULT.md          analyst (chỉ giai đoạn t0): kết quả thử ý tưởng theo IDEA-xxx → đầu vào cho validator của izi-scout
   BLOCKERS.md           kẹt gì cần người (token, bị hạn chế, chi tiền)
@@ -52,8 +55,10 @@ Ví dụ: `chờ tài khoản — Naver cần xác minh SĐT KR (H-016 mục 3);
 ## ID và trạng thái
 
 - Bài chữ: `P-001` …; video: `V-001` …; ảnh/asset: `A-001`; bài cộng đồng (người thật đăng): `C-001`. Cấp ID = số lớn nhất trong `POSTS.md` + 1 (grep trước khi cấp). Mẫu swipe: `SW-001` (số lớn nhất trong `swipe/SWIPE.md` + 1); KOC: `K-001` (số lớn nhất trong `koc/PIPELINE.md` + 1). Không dùng lại ID.
+- Chế độ series: tập phim `F-001` … = **số tập tích luỹ của series** (3 chữ số, tăng liên tục qua các mùa, không cấp theo POSTS — `series.py new --n <n>` tạo); dàn tuần `WK-01` … (WK-01 = tập 1–7, WK-02 = 8–14, đánh số liên tục qua các mùa); phim đinh lemo-opuscar `L-001` … (số lớn nhất trong `videos/L-*` + 1). Mỗi app một series.
 - Trạng thái bài (cột `status` trong POSTS.md): `idea` → `draft` → `review` → `approved` → `scheduled` → `published` → `measured`; nhánh phụ: `changes` (reviewer trả), `rejected` (người dùng từ chối hoặc trượt 2 vòng review, ghi lý do), `failed` (đăng lỗi), `held` (chờ người: giá, đối thủ, tiền).
 - Bài dừng theo lệnh của anh/người dùng (vd dừng video kiểu cũ chưa đăng): ô Status ghi `rejected — dừng <YYYY-MM-DD> theo lệnh anh` (từ khoá trước, ghi chú sau ` — `), thêm một dòng Nhật ký trong file bài; bài đã `scheduled` thì publisher huỷ lịch trước. Publisher **không bao giờ đăng** bài `rejected`.
+- Tập phim đi cùng chuỗi trạng thái: dàn `WK-nn` được duyệt → dòng POSTS `draft`; director xong → `review`; reviewer APPROVE → `approved`; publisher lên lịch → `scheduled` → `published`. Dàn tuần có trạng thái riêng ở dòng `STATUS: draft | review | approved | changes` của `weeks/WK-nn.md` (không vào POSTS). `/mkt reject F-xxx` → `rejected`, làm lại **cùng F-ID** rồi quay về `review` (ngoại lệ duy nhất của luật "không dùng lại ID").
 - Chế độ duyệt (`REVIEW_MODE` trong STATE): `review-all` = approved vẫn chờ người gõ `/mkt approve`; `auto` = reviewer APPROVE là publisher đăng, trừ bài có cờ `needs_human: yes` (chạm giá/khuyến mãi, so sánh đối thủ bằng tên, chi tiền, nội dung y tế/tài chính/pháp lý).
 
 ## `POSTS.md`
@@ -66,6 +71,15 @@ Ví dụ: `chờ tài khoản — Naver cần xác minh SĐT KR (H-016 mục 3);
 ```
 
 Video: cột `Định dạng` ghi `video <khuôn>` (vd `video V2`) để analyst đo theo khuôn × hook.
+
+**Tập phim: một dòng mỗi tập** (khác bài thường một dòng mỗi kênh — để đếm đệm và cổng duyệt theo tập):
+```
+| F-007 | phim | phim S1E7 | Đổi ca | live | WK-01 | approved | 2026-12-13 20:00 | tiktok:<url> · youtube:<url> · instagram:<url> · facebook:failed | utm_campaign=phim | no |
+```
+- `Kênh` = `phim`; `Định dạng` = `phim S<s>E<e>` (mùa, tập trong mùa); `Chủ đề` = tên tập; `Tuần` = `WK-nn` của dàn.
+- `Đăng lúc` = `SERIES_SLOT` của ngày lên sóng (giờ địa phương `NƯỚC`); thời điểm thật nằm ở đây, `episode.json.air` chỉ là dự kiến.
+- `Link` = `<kênh>:<url>` từng kênh video đã đăng, cách nhau ` · `; kênh lỗi ghi `<kênh>:failed` (publisher thử lại đúng kênh đó, không đăng lại kênh đã lên). Status `published` khi ≥1 kênh đã lên. App chưa có kênh video `đã nối`: Status giữ `approved`, Link trống, publisher báo `chờ kênh`.
+- `needs_human` = `no` | `yes — duyệt phim` (tuần phim 1–2, điều phối đặt) | `yes — chờ người bản xứ` | `yes (<lý do>)`. `/mkt approve F-xxx` đổi thành `no`.
 
 ## `posts/P-xxx-<slug>.md`
 
@@ -119,7 +133,7 @@ Luồng: `creative` brief.md → `video` script.md + reel.json (`make-reel.py --
 | `caption.md` | video (localizer soát) | caption riêng từng kênh: tiktok/reels/shorts (title ≤100)/fb khác nhau; dòng 1 = tên series + số tập khi đăng tài khoản chung; cờ AI theo CHANNELS.md |
 | `hooks.md` | video | 3 hook (chữ + lời + hình frame 0), hook nào ở file nào (`out` / `out-h2` / `out-h3`) |
 
-Lệnh (chạy từ gốc dự án): `python3 mkt/bin/video/make-reel.py mkt/videos/V-xxx-<slug>/reel.json mkt/videos/V-xxx-<slug>/out.mp4 [--dry-run|--hook-variants]`. Clip cũ dựng bằng `make-short.py` còn `scenes.json` — chỉ để dựng lại, clip mới không dùng. Phim lemo-opuscar ở `videos/F-xxx-<slug>/` kèm `STYLE` (không cho TikTok/Reels/Shorts/kênh video chính — FORMATS.md).
+Lệnh (chạy từ gốc dự án): `python3 mkt/bin/video/make-reel.py mkt/videos/V-xxx-<slug>/reel.json mkt/videos/V-xxx-<slug>/out.mp4 [--dry-run|--hook-variants]`. Clip cũ dựng bằng `make-short.py` còn `scenes.json` — chỉ để dựng lại, clip mới không dùng. Phim đinh lemo-opuscar ở `videos/L-xxx-<slug>/` kèm `STYLE` (không cho TikTok/Reels/Shorts/kênh video chính — FORMATS.md). Khi `SERIES: on`, make-reel `V-xxx` chỉ dựng cho store, landing, website và quay màn hình app — không đăng kênh video MXH (CHANNELS.md).
 
 `brief.md` (creative — mẫu duy nhất, agent khác dẫn về đây):
 ```
@@ -165,6 +179,23 @@ Phát âm: <số/ký hiệu/tên riêng đã viết lại cách đọc trong `sa
 | ID | khuôn | SW tham chiếu | nhạc | engine giọng | ngày |
 | V-012 | V2 | SW-014 | upbeat-03 | gemini | 2026-12-06 |
 ```
+
+## `videos/F-xxx-<slug>/` — tập phim (chế độ series)
+
+Nguồn chuẩn định dạng: **SERIES.md** (mục thư mục tập). Tóm tắt để agent khác biết file nào ở đâu:
+
+| File | Ai ghi | Nội dung |
+|---|---|---|
+| `episode.json` | `series.py new` / `scaffold` | id, n, mùa, tập, tên, tập kế, WK, `air` dự kiến, bản chụp `SERIES.json` |
+| `SCRIPT.md` | showrunner (localizer sửa lời/chữ) | đầu tập, bảng khung, lời thoại, caption gợi ý |
+| `loc.md` | localizer | `VERDICT` L1 (SCRIPT, trước lồng tiếng) + mục `## Caption` `VERDICT` L2 (sau dựng) — thiếu một là P5 |
+| `voice/lines.tsv`, `tools/`, `film.js`, `kit.js`, `mix.py`, `build.sh` | director (khung từ `series.py scaffold`) | engine dựng (SERIES.md) |
+| `episode.mp4`, `poster.jpg`, `contact.jpg`, `subtitles.srt`, `render.json` | `build.sh` | sản phẩm giao, tên cố định (tập cũ F-001…F-006 giữ tên theo slug — publisher lấy file `.mp4` duy nhất ở gốc thư mục) |
+| `caption.md` | director (localizer L2) | `Tiêu đề: <tên phim> #<n>: <hook>`, mục từng kênh, `## Bình luận đầu` (tên app + link, nơi duy nhất có tên app), `## Cờ` `AI: yes` |
+| `SERIES-NOTES.md` | director | đề nghị gộp vào sổ phim (`MERGED: no`), điều phối chạy `series.py merge` khi reviewer APPROVE |
+| `METRICS.md` | director | chỉ số sản xuất: phút máy, vòng build, TTS câu, ảnh mới, chi ₫, `Claude %` (mặc định `n/a`) |
+
+Luồng: showrunner SCRIPT → localizer L1 → reviewer (dàn tuần) → cổng dàn → director dựng → localizer L2 → reviewer (REVIEW.md mục Tập phim) → `series.py merge` → cổng tập → publisher. Tín hiệu thiếu điều kiện: `NEED_CASTING`, `NEED_LOC`, `TTS_QUOTA`, `BUDGET_OVER` (mục Tín hiệu dưới).
 
 ## `swipe/` và `creative/` (creative ghi)
 
@@ -230,7 +261,15 @@ mkt/footage/INBOX/
 mkt/.agents/
 mkt/.pm-sessions
 mkt/.mkt-continues
+mkt/videos/F-*/out/
+mkt/videos/F-*/img/
+mkt/videos/F-*/stills/
+mkt/videos/F-*/fonts/
+mkt/videos/F-*/voice/takes/
+mkt/series/.lock
 ```
+
+Kho hình phim `mkt/series/library/raw|cut|refs` **giữ trong git** (tài sản đã trả tiền) — không thêm dòng ignore cho thư mục này. Chỉ ignore phần dựng lại được của tập (các dòng `F-*` trên).
 
 ## `STATE.md` (mẫu — văn phòng/PM đọc; dòng đơn `Khóa: giá trị` ở đầu, mục nhiều dòng là `## Tên mục` + `- …`, mục rỗng ghi `(trống)`)
 
@@ -252,6 +291,12 @@ BRIEF: <đường dẫn MARKETING_BRIEF.md của izi-scout> | none
 IDEA: IDEA-007      (chỉ khi có BRIEF)
 T0_IDEAS: IDEA-007, IDEA-011   (chỉ giai đoạn t0)
 NGÀY RA MẮT: 2026-12-12 (dự kiến)
+SERIES: off | init | on            (on = video chính là tập phim; init = đã series init, chờ showrunner bootstrap/adopt)
+SERIES_SLOT: 20:00                 (giờ địa phương NƯỚC; mọi kênh video cùng lúc)
+SERIES_WEEK: WK-01                 (dàn đang lên sóng)
+SERIES_HUMAN_UNTIL: WK-02          (dàn + tập thuộc WK ≤ giá trị này do anh duyệt; none = không; mùa mới luôn anh)
+SERIES_STATUS: #7 13/12 20:00 · đệm 2 · kịch bản trước 8 · chờ anh: WK-02, F-007 · ảnh 12/2026 ₫42.000/₫300.000
+IMG_BUDGET_MONTH: 300000           (₫/tháng, chỉ ảnh Gemini của phim; dưới trần tự chi, vượt → QUYẾT (G5))
 Lý do: <chỉ khi NEED_HUMAN>
 Cần làm: <chỉ khi NEED_HUMAN>
 Lúc: <YYYY-MM-DD HH:MM>               (năm dòng này chỉ khi NEED_HUMAN và IZI_COMPANY=1; giờ ghi NEED_HUMAN)
@@ -276,7 +321,28 @@ Dự phòng: <chữ cái tự làm được>        (bắt buộc khi TAY)
 - 2026-12-01 10:02 mở C3, giao 5 agent
 ```
 
+Sáu khoá `SERIES`, `SERIES_SLOT`, `SERIES_WEEK`, `SERIES_HUMAN_UNTIL`, `SERIES_STATUS`, `IMG_BUDGET_MONTH` do `/mkt-setup series init` thêm, sau đó chỉ điều phối ghi; app chưa init không có các dòng này = `SERIES: off`. Tuần phim 1–2, `## Hàng đợi duyệt` có dòng kiểu `- WK-02 (reviews/WK-02.md 84) · F-007 duyệt phim (mkt/videos/F-007-doi-ca/episode.mp4)`.
+
 Tín hiệu sub agent báo điều phối (một dòng trong báo cáo, điều phối đọc đúng tên): `NEED_BRIEF` (video thiếu `brief.md`), `NEED_LOC` (chưa có `loc.md`/mục `## Loc`), `NEED_MUSIC: <mood>` (video/creative: LIBRARY thiếu bài hợp mood → điều phối giao creative bổ sung nhạc; vẫn không được → `Việc người thật` thả ≥5 bài nhạc có giấy phép vào `mkt/assets/music/` + ghi `LIBRARY.md`), `BUFFER` (đệm video `approved` chưa đăng của app, <2 → mở sản xuất), `KOC_LEADS` (KOC mới tìm được), `SPLIT` (app đủ điều kiện tách tài khoản — CHANNELS.md), `NEED_CODES` (hết mã Pro), `WANTS_FEE` (KOC đòi phí → gom `QUYẾT (G5)`).
+
+Tín hiệu chế độ series (SERIES.md; đúng chính tả dưới đây):
+
+| Tín hiệu | Ai báo | Nghĩa → điều phối làm gì |
+|---|---|---|
+| `NEED_CASTING: <id>` | director, `series.py check` | SCRIPT có nhân vật chưa có hồ sơ → giao showrunner `cast <id>`; director không dựng tập đó |
+| `CASTING: <id> xong \| chờ (<lý do>) \| none` | showrunner | casting xong thì mở lại tập đang chờ |
+| `TTS_QUOTA: <model> <còn>/<limit> mở lại <HH:MM>` | director | hết hạn mức Gemini TTS của khoá → không giao tập khác trên cùng khoá tới tick sau giờ mở lại |
+| `BUDGET_OVER: <₫>` | director, showrunner (`series.py cost check` exit 5) | ảnh tháng vượt `IMG_BUDGET_MONTH` → QUYẾT (G5) nâng trần · dự phòng dựng bằng kho, 0 hình mới |
+| `FALLBACK_LINES: F-xxx <id…>` | director | câu đọc bằng model phụ (chỉ tập đệm) → giao director đọc lại bằng model chính trước cửa sổ 24 h (còn trong 24 h = P6) |
+| `WK_READY: WK-nn` | showrunner | dàn tuần viết xong → localizer L1 → reviewer opus → cổng dàn |
+| `SEASON_NEW: S<s>` | showrunner | có mùa mới → luôn chờ anh duyệt |
+| `SCRIPTS: <n>` | showrunner | số tập đã có kịch bản mà chưa lên sóng sau lượt (`scripted_ahead`) |
+| `SLOT_SHIFT: F-xxx → <ngày>` | publisher | slot trống vì tập chưa duyệt → các tập sau dời +1 ngày |
+| `SLOT: <HH:MM>` | analyst (sau tuần 1), strategist (app mới trên tài khoản chung) | đề xuất `SERIES_SLOT` → điều phối ghi STATE (dưới công ty: QUYẾT) |
+| `SERIES_DECISION: …` | analyst | mốc quyết định tuần (giữ · đổi mở đầu + rút ~35 s · tập phụ `<char_id>` · chuẩn bị SEASON-2) → ghi `Quyết định tuần trước` |
+| `chờ kênh` | publisher | app chưa có kênh video `đã nối`: tập để `approved`, đệm tối đa 3 |
+
+`BUFFER` khi `SERIES: on` đếm **theo tập** (`approved`/`scheduled` chưa `published`), <2 → giao director (không mở luồng make-reel).
 
 ## Nối với izi-scout và izi-team
 
