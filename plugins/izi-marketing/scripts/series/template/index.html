@@ -1,0 +1,16 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>episode</title>
+<!-- Fonts by role (tools/fonts.sh downloads the series' Google Fonts subsets, SIL OFL 1.1). The weight range lets the canvas ask for 900 without faux bold.
+     Canvas size comes from episode.json (kit.js): logical series.size, drawn at the viewport size the renderer opens (--size). -->
+<style>
+@font-face{font-family:'Balloon';font-weight:100 900;src:url(fonts/balloon.woff2) format('woff2'),url(fonts/balloon.ttf) format('truetype');font-display:block}
+@font-face{font-family:'Heavy';font-weight:100 900;src:url(fonts/heavy.woff2) format('woff2'),url(fonts/heavy.ttf) format('truetype');font-display:block}
+@font-face{font-family:'Sfx';font-weight:100 900;src:url(fonts/sfx.woff2) format('woff2'),url(fonts/sfx.ttf) format('truetype');font-display:block}
+@font-face{font-family:'Label';font-weight:100 900;src:url(fonts/label.woff2) format('woff2'),url(fonts/label.ttf) format('truetype');font-display:block}
+@font-face{font-family:'Hand';font-weight:100 900;src:url(fonts/hand.woff2) format('woff2'),url(fonts/hand.ttf) format('truetype');font-display:block}
+html,body{margin:0;background:#000;overflow:hidden}
+canvas{display:block}
+</style></head>
+<body><canvas id="out" width="1080" height="1920"></canvas>
+<script type="module" src="film.js"></script>
+</body></html>

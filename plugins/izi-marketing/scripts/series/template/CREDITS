@@ -1,0 +1,46 @@
+Episode credits — third-party material and licences
+===================================================
+(director: fill in the episode id, title and the voice table below; keep every section)
+
+Engine code
+- kit.js, film.js, mix.py, tools/prep.py and the build steps are adapted from the "Manga Panels" demo of Lemo-Opuscar
+  (https://github.com/lemomo-ai/lemo-opuscar), code licensed under the MIT License:
+
+    Copyright (c) 2026 SecondFirst Pty Ltd, trading as LemoLab (Lemo-Opuscar, created by Lemomo)
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+    associated documentation files (the "Software"), to deal in the Software without restriction, including
+    without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the
+    following conditions:
+
+    The above copyright notice and this permission notice shall be included in all copies or substantial
+    portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+    LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+    EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+    IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+    USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+- Rendering, events, mux, readcheck, subtitles, stills and contact sheet are run from the Lemo-Opuscar library (core/render, core/audio)
+  installed on the machine; they are not copied into the episode. See the library's LICENSE.
+- No Lemo-Opuscar documentation, style guide or image prompt is included (those are CC BY-NC 4.0).
+
+Fonts (SIL Open Font License 1.1, Google Fonts, subset in fonts/)
+- balloon / heavy / sfx / label / hand: the families in episode.json "series.fonts" (director: list each family and its designer).
+
+Music and sound
+- All music (ukulele Karplus–Strong, glockenspiel, pad, bass, shaker) and sound effects are synthesized in code (numpy / scipy) in mix.py,
+  with core/audio/sfx.py of the library. No third-party samples, music or recordings.
+
+Voices
+- AI voices: Google Gemini TTS through tools/voice.sh → mkt/bin/video/tts.py, one locked voice per character (characters/<id>.md).
+  Model(s): see voice/models.json. No Microsoft / edge-tts voice.
+
+Drawings
+- Characters and backgrounds from the series library (mkt/series/library/raw, see INDEX.md): generated with Google Gemini image,
+  printed as screentone by tools/prep.py. Episode drawings ep<n>_*: listed in render.json "images.new".
+- Panels, tone, effects, lettering, stamp: drawn in code for this film.
+
+Characters, places and story are fictional. AI-generated: images and voices.
