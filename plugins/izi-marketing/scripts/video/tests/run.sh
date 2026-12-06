@@ -216,6 +216,10 @@ t "check-tools.sh exit 0, in tên khoá có/chưa, không in giá trị" bash -c
 mkdir -p fa/fonts; for f in BeVietnamPro-ExtraBold.ttf BeVietnamPro-Bold.ttf 'NotoSansKR[wght].ttf' 'NotoSansJP[wght].ttf' 'Inter[opsz,wght].ttf'; do printf x > "fa/fonts/$f"; done
 t "fetch-assets.sh: có rồi thì bỏ qua, ghi LICENSES.md, exit 0" bash -c 'bash "$0/fetch-assets.sh" fa | grep -q "có sẵn 5" && grep -q "SIL OFL 1.1" fa/fonts/LICENSES.md' "$V"
 
+echo "== thứ tự engine (IZI_TTS_ORDER / IZI_TTS_DISABLE)"
+t "IZI_TTS_ORDER đặt thứ tự auto, bỏ engine ngoài danh sách (không edge)" env GEMINI_API_KEY=a GOOGLE_TTS_API_KEY=b ELEVENLABS_API_KEY=c IZI_TTS_ORDER=gemini,elevenlabs,chirp python3 -c 'import importlib.util as u,sys;s=u.spec_from_file_location("t",sys.argv[1]);m=u.module_from_spec(s);s.loader.exec_module(m);assert m.plan("vi")==["gemini","elevenlabs","chirp"],m.plan("vi")' "$V/tts.py"
+t "IZI_TTS_DISABLE=edge đọc từ .env; Chirp ko mặc định giọng nữ Kore" bash -c 'mkdir -p envt && cd envt && printf "IZI_TTS_DISABLE=edge\nGEMINI_API_KEY=a\n" > .env && python3 -c "import importlib.util as u,sys;s=u.spec_from_file_location(\"t\",sys.argv[1]);m=u.module_from_spec(s);s.loader.exec_module(m);assert \"edge\" not in m.plan(\"vi\"),m.plan(\"vi\");assert m.voice_for(\"chirp\",\"ko\",\"\")==\"ko-KR-Chirp3-HD-Kore\"" "$0/tts.py"' "$V"
+
 echo "== mạng thật (tuỳ chọn)"
 if python3 -c 'import edge_tts' 2>/dev/null || command -v edge-tts >/dev/null; then
   if curl -s -o /dev/null --max-time 5 https://speech.platform.bing.com/ 2>/dev/null; then
