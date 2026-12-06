@@ -1,5 +1,7 @@
 # FORMATS — tỷ lệ content, khuôn video V1–V10, hook, cụm "văn AI" cấm (strategist, creative, writer, video, localizer, reviewer đọc)
 
+**Chế độ series** (`SERIES: on` trong STATE, từ 0.5.0): video chính của mỗi app trên kênh video MXH là **một tập phim manga lồng tiếng mỗi ngày** — showrunner viết, director dựng, định dạng ở **SERIES.md**, chấm theo REVIEW.md mục Tập phim (P1–P8). Mọi thứ dưới đây về khuôn V1–V10, brief, make-reel vẫn đúng nhưng chỉ cho make-reel ngoài MXH (store, landing, website, quay màn hình app) khi CALENDAR ghi việc. `SERIES: off` → như cũ.
+
 Mục tiêu: người xem **không nhìn ra AI**, dừng lướt, gửi cho bạn. Mọi video bắt đầu từ `brief.md` của `creative` (mẫu trong TRACKER.md) và tham chiếu ít nhất một video thật đang thắng (`SW-xxx` trong `mkt/swipe/SWIPE.md`).
 
 ## Tỷ lệ nội dung theo giai đoạn (PM lập chuyến theo tỷ lệ này, analyst điều chỉnh)
@@ -12,9 +14,12 @@ Mục tiêu: người xem **không nhìn ra AI**, dừng lướt, gửi cho bạ
 
 - **Video `pre` nhắc app ≤1/4 số video trong tuần, và không bao giờ ở 3 giây đầu**. Định nghĩa "nhắc app" và cách đo: REVIEW.md A5 (câu brand/tên app/logo trong lời hoặc chữ, hoặc cảnh màn hình app; ở `pre` không có trong 3s đầu).
 - Giai đoạn `pre`: tính năng chỉ nói "sắp có"; hậu trường (bảng Kanban `qa/`, quyết định thiết kế) tính vào cột "Về app".
+- **Tập phim tính vào cột Giải trí** (không nói app trong thân phim; thương hiệu chỉ ở con dấu cuối). Khi `SERIES: on`, 7 tập/tuần lấp phần giải trí của kênh video; cột "Về app" và "Hội thoại" đi bằng bài chữ, bài ảnh, make-reel cho store/landing và trả lời bình luận.
 - Giai đoạn T0 (chưa quyết build, thử ý tưởng): 100% cột giải trí/đồng cảm về vấn đề, mỗi ý tưởng app 3–5 bài/video, đo xem hết + bình luận + lưu để chọn ý tưởng.
 
 ## Cấu trúc video ngắn 15–45s (mọi khuôn)
+
+(Make-reel. Tập phim có cấu trúc riêng ở SERIES.md: 30–60 s, nhắm 38–46 s; hồi tưởng tập trước 0–2 s; cliffhanger bắt buộc → đen lặng 0,4 s → con dấu.)
 
 | Đoạn | Thời gian | Làm gì |
 |---|---|---|
@@ -31,9 +36,11 @@ Mục tiêu: người xem **không nhìn ra AI**, dừng lướt, gửi cho bạ
 - **3 biến thể hook** mỗi video (`hooks` trong `reel.json`, dựng bằng `make-reel.py --hook-variants` → `out-h2.mp4`, `out-h3.mp4`). Biến thể khác nhau cả **hình** frame 0 khi được: `hooks[i]` ghi `src` (+ `in`/`out`/`fit`/`zoom`, `text_pos`/`text_size`/`text_style`) → cảnh 1 riêng, phần sau dùng lại.
 - **B-roll khớp nghĩa**: mỗi cú khớp nghĩa lời/chữ cảnh đó (ngày/đêm, nơi chốn, hành động), không chỉ gần từ khoá; không tiền nước ngoài khi nói VND/KRW, không biển/chữ Latin hay người rõ phương Tây làm nhân vật VN/KR (trừ khi đúng bối cảnh); frame 0/cover không trùng clip frame 0 của video trước cùng app trong 30 ngày, một clip b-roll ≤2 video/tuần; màn app đọc được trên điện thoại, crop bỏ dữ liệu demo/QA (REVIEW.md S1–S5).
 - **Ảnh app**: ảnh chụp màn hình thật từ `qa/evidence/screens/` (đã có dữ liệu demo), cắt đúng vùng đang nói, luôn có chuyển động (zoom/pan); không dùng màn rỗng. Ưu tiên quay màn hình (`screenrec.sh`) hơn ảnh.
-- Phim lemo-opuscar (`F-xxx`): không dùng cho TikTok/Reels/Shorts/kênh video chính (toàn hình dựng, dính A8 `no_real_footage`); chỉ cho blog/landing/store khi strategist ghi trong CALENDAR.
+- Phim đinh lemo-opuscar (`L-xxx`, trước 0.5.0 là `F-xxx`): không dùng cho TikTok/Reels/Shorts/kênh video chính (toàn hình dựng, dính A8 `no_real_footage`); chỉ cho blog/landing/store khi strategist ghi trong CALENDAR. (Tập phim `F-xxx` của chế độ series là thứ khác: dựng bằng engine `mkt/bin/series/`, chấm thang tập phim, không áp A8.)
 
 ## 10 khuôn video V1–V10 (thay "phong cách xoay vòng" cũ)
+
+Khi `SERIES: on`: V1–V9 chỉ còn cho make-reel ngoài MXH (store, landing, website, quay màn hình app); V10 nhường cho tập phim (mục V10 dưới). Tập phim không ghi `videos/STYLE.md` và không tính luật xoay khuôn.
 
 Luật xoay: **không quá 2 video liên tiếp cùng khuôn**, **không khuôn nào >40% số video trong tuần** (đếm `videos/STYLE.md`). Analyst giết/nhân bản khuôn sau mỗi 10 video (WEEKLY_REPORT). Ví dụ dưới dùng hai app mẫu: **Vào Ca** (VN, chấm công ca cho quán nhỏ — chủ quán + nhân viên part-time) và **Geomsu** (KR, luyện JLPT cho người Hàn). Ví dụ chỉ minh hoạ cách dựng; tính năng nêu trong video thật phải `merged` (hoặc "sắp có" ở `pre`).
 
@@ -105,6 +112,8 @@ Nguồn hình ghi theo đúng cú pháp shot list của brief: `screenrec` (quay
 - **KR**: 손으로 오답 정리하기 (공책, 형광펜) vs 앱에서 틀린 문제만 모아 다시 풀기.
 
 ### V10 — Series nhân vật
+
+> **`SERIES: on`** → series nhân vật trên MXH là **phim nhiều tập** (SERIES.md): sổ phim `mkt/series/`, tập `F-xxx`, showrunner + director; không dựng V10 bằng make-reel. Phần dưới chỉ còn cho `SERIES: off`.
 - **Là gì**: một tập của series cố định (mục Series & nhân vật): cùng tên series, cùng nhân vật, cùng giọng, số tập trên frame 0 và dòng 1 caption. Mỗi tập một tình huống. Giọng nhân vật: chép map giọng của series trong STRATEGY vào `voices` của reel, mỗi cảnh có lời ghi `"voice": {"role": "<vai>"}` (cú pháp: mục Series & nhân vật).
 - **Cảnh**: 0–1,5s tên series + số tập + câu tình huống · thân theo một khuôn V1–V9 bất kỳ (ghi trong brief) · cuối câu cửa miệng cố định của nhân vật.
 - **Nguồn**: như khuôn gốc của tập.
@@ -115,13 +124,14 @@ Nguồn hình ghi theo đúng cú pháp shot list của brief: `screenrec` (quay
 
 ## Series & nhân vật
 
+- **`SERIES: on` → series phim là nguồn duy nhất của nhân vật và giọng**: nhân vật, ngoại hình, trang phục khoá, câu cửa miệng ở `mkt/series/characters/<id>.md`; giọng Gemini khoá ở dòng `Giọng: gemini/<tên>` của hồ sơ (không edge-tts, không `--style` — thẻ cảm xúc inline `[…]`); tên phim, hashtag, luật drama ở `mkt/series/BIBLE.md` + `SERIES.json`. STRATEGY `## Series` chỉ trỏ về BIBLE (showrunner là chủ). Make-reel còn lại (store/landing) muốn dùng nhân vật thì chép giọng từ hồ sơ vào map `voices`, không đặt giọng mới. Các gạch đầu dòng dưới áp cho `SERIES: off`.
 - Mỗi app có **≥1 series có tên** + nhân vật/giọng cố định, ghi trong `mkt/STRATEGY.md` (tên series, nhân vật ≤2, tính cách 1 dòng, giọng + style TTS, câu mở/câu cửa miệng, hashtag series). Ví dụ: Vào Ca — "Chuyện làm ca #n" (chị chủ quán + bạn part-time); Geomsu — "N3 1분 퀴즈 #n" (giọng 쌤 cố định).
 - **Giọng theo vai** (cú pháp `reel.json`, mục chuẩn — agent dẫn về đây): engine chọn **chung cả reel** (`auto` có thể lùi engine), nên mỗi vai ghi một tên giọng cho **từng engine** trong map `voices` của reel:
   ```json
   "voices": {"chu": {"gemini": "Kore", "chirp": "vi-VN-Chirp3-HD-Kore", "fpt": "banmai", "elevenlabs": "<id>", "edge": "vi-VN-HoaiMyNeural", "style": "nữ miền Nam, dí dỏm", "rate": 1.0}}
   ```
   Cảnh có lời ghi `"voice": {"role": "<vai>", "voice": "<tên>", "style": "<chỉ dẫn>", "rate": 1.0}` — mọi khoá tuỳ chọn; viết gọn chuỗi `"voice": "<vai>"` = `{"role": "<vai>"}`. Cảnh không ghi vai dùng người kể (`GIỌNG:` của STATE). Không có map → make-reel tự chọn giọng khác giới cho vai thứ hai (nên vẫn ghi map để giữ giọng nhân vật cố định qua các tập). `render.json`: `tts.voices` = giọng thực dùng, `tts.roles` = `{vai: giọng}` — reviewer/analyst đối chiếu ở đây. Brief ghi vai cho từng cú có lời (TRACKER.md mẫu `brief.md`).
-- Series chiếm ≥1/3 số video tuần; số tập tăng liên tục, không đánh lại.
+- Series chiếm ≥1/3 số video tuần (`SERIES: on`: 100% video MXH là tập phim); số tập tăng liên tục, không đánh lại.
 - Trên tài khoản VN dùng chung (CHANNELS.md), series là cách người xem nhận ra app: dòng 1 caption = tên series + số tập; hashtag series riêng từng app.
 - Nhân vật hư cấu được phép (giải trí), nhưng không giả làm người dùng thật, không lời chứng thực ("tôi dùng app này và…") từ nhân vật.
 
@@ -165,7 +175,7 @@ Nguồn hình ghi theo đúng cú pháp shot list của brief: `screenrec` (quay
 
 ## Cụm "văn AI" cấm (reviewer A10, localizer, writer)
 
-Cấm trong lời đọc (`say`), chữ trên hình (`text`, `hooks`), caption, bài chữ, tin KOC. Ngoại lệ duy nhất: trích nguyên văn bình luận thật (V3) hoặc lời người thật trong footage (V8). Dùng nghĩa sát thay thế ("giúp quán tính lương đúng" thay "giải pháp tối ưu"). Reviewer/analyst thấy mẫu mới lặp lại → thêm vào bảng (ghi ngày).
+Cấm trong lời đọc (`say`), chữ trên hình (`text`, `hooks`), caption, bài chữ, tin KOC — và lời thoại, chữ trên hình (SCRIPT §3–§4), caption của tập phim (localizer L1/L2; tập phim không chấm A10 nhưng localizer vẫn diệt các cụm này). Ngoại lệ duy nhất: trích nguyên văn bình luận thật (V3) hoặc lời người thật trong footage (V8). Dùng nghĩa sát thay thế ("giúp quán tính lương đúng" thay "giải pháp tối ưu"). Reviewer/analyst thấy mẫu mới lặp lại → thêm vào bảng (ghi ngày).
 
 | vi | ko | en | ja |
 |---|---|---|---|
