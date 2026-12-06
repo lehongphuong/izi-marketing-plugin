@@ -4,7 +4,8 @@ nhạc có ducking + loudnorm. Chỉ cần ffmpeg (không cần drawtext) + Pill
 
 Dùng:  python3 mkt/bin/video/make-reel.py reel.json out.mp4 [--dry-run] [--no-tts] [--hook-variants]
 → out.mp4, out.srt, out.txt (lời đọc), contact.png (1 khung/giây, lưới 6 cột rộng 1620px), render.json (siêu dữ liệu)
-  --hook-variants: thêm out-h2.mp4, out-h3.mp4… (mỗi phần tử hooks[i] → out-h<i+2>.mp4, chỉ thay chữ + lời cảnh 1)
+  --hook-variants: thêm out-h2.mp4, out-h3.mp4… (mỗi phần tử hooks[i] → out-h<i+2>.mp4, thay cảnh 1: chữ + lời, và hình nếu
+                   hooks[i] có src/card…; phần sau dùng lại)
   --dry-run: không gọi TTS, không render — in kế hoạch cắt + thời lượng ước tính + flags dự kiến + vai/giọng từng cảnh
   --no-tts: audio im lặng theo ước lượng 14 ký tự/giây (ko/ja 8) — để test
 
@@ -53,21 +54,48 @@ Trường thêm (tuỳ chọn): scene.keep_audio=true (giữ âm gốc của cli
 scene.fit "auto" (mặc định: lệch tỉ lệ >15% → blur, còn lại cover) · scene.zoom "in|out|pan|none" ·
 card.color / card.size · music.start (giây bắt đầu trong bài) · captions.mode "words|line|none" · captions.whisper=false (tắt whisper).
 
+Chữ "text" to giữa khung + biến thể hook có hình riêng (0.4.2; không ghi gì = y như cũ: tiêu đề nhỏ nền trắng ở mép trên):
+{
+  "captions": {"size": 84, "hook_style": "big"},
+  "scenes": [
+    {"src": "mkt/footage/clip-01.mp4", "in": 0.5, "out": 3.0, "say": "Tới sớm mà vẫn bị ghi trễ?", "text": "Tới sớm 7 phút vẫn bị ghi trễ?"},
+    {"src": "mkt/assets/screens/quiz.png", "say": "Ba, hai, một.", "text": "3", "text_style": "big", "text_size": 360},
+    {"card": {"text": "Câu này chọn A hay B? Bình luận nhé"}, "dur": 1.6, "text": "N3 #12", "text_pos": "top"}
+  ],
+  "hooks": [
+    {"text": "Chủ quán ơi, coi cái này", "say": "Chủ quán ơi, coi cái này.", "src": "mkt/footage/clip-07.mp4", "in": 2.0, "out": 4.0,
+     "zoom": "in", "text_pos": "bottom"},
+    {"text": "Ghi trễ 3 lần, trừ nửa ngày lương", "say": "Ghi trễ ba lần là trừ nửa ngày lương.", "text_style": "title"}
+  ]
+}
+- scene.text_style "title" (mặc định: chữ đen nền trắng, 0,78×captions.size) | "big" (chữ màu phụ đề, viền đen dày + bóng,
+  1,6×captions.size, tối đa 4 dòng) · scene.text_pos "top|center|bottom" (mặc định: title → top, big → center) ·
+  scene.text_size <px 16–600> ghi đè cỡ chữ. Chữ big/đổi vị trí → phụ đề tự né sang vị trí khác nếu chồng lên khối chữ.
+- captions.hook_style "big" → cảnh 1 và mọi biến thể hook dùng big khi không tự ghi text_style (cover = frame 0 có chữ to).
+- hooks[i] được có src | card, in, out, fit, zoom, speed, dur, text_style, text_pos, text_size (ngoài text, say): đổi src/card →
+  cảnh 1 của biến thể dùng hình riêng (in/out/fit/zoom của cảnh 1 gốc bỏ, trừ khi hook ghi lại); không có → hình cảnh 1 như cũ.
+  File hooks[i].src thiếu → exit 2 ngay (khi --hook-variants).
+- Xuống dòng cân (card, title, big): giữ số dòng tối thiểu, các dòng dài gần bằng nhau, không để từ 1 ký tự ("A", "B", "1")
+  treo cuối dòng hay đứng một mình một dòng. Phụ đề giữ cách ngắt cũ.
+
 Hành vi chính:
 - Thời lượng cảnh = max(lời đọc + 0,15s, dur nếu có, 0,8s); cảnh không lời, không dur: video = đoạn in→out, ảnh/card = 1,5s.
 - Mọi cảnh dài hơn max_shot tự tách thành nhiều cú bằng nhau (≤max_shot), cú xen kẽ đổi khung cắt/độ zoom → mắt thấy cắt ≤2s.
   Ảnh tĩnh/card luôn chuyển động (zoom 100→110% hoặc pan). Video ngắn hơn cần → chậm nhẹ (≥0,8×) hoặc lặp.
 - Phụ đề vẽ bằng Pillow thành PNG, overlay theo thời gian (enable=gte/lt) trong từng cú; cụm ≤max_words từ, từ đầu cụm tô highlight;
-  mốc thời gian theo whisper (faster-whisper / mlx-whisper nếu cài), không thì chia theo số ký tự. "text" của cảnh = tiêu đề trên cùng.
+  mốc thời gian theo whisper (faster-whisper / mlx-whisper nếu cài), không thì chia theo số ký tự. "text" của cảnh = tiêu đề trên cùng
+  (hoặc chữ to theo text_style/text_pos/text_size ở trên).
 - Âm thanh: lời đọc đặt đúng đầu cảnh; nhạc lặp đủ dài, volume_db, duck → sidechaincompress theo giọng; loudnorm 2 lượt I=-14 TP=-1.5.
-- render.json: duration, scenes[{src_type,dur,shots}], max_shot_len, static_ratio (thời lượng cảnh ảnh / tổng; card tính riêng ở
+- render.json: duration, scenes[{src_type,dur,shots,src,text_style,text_pos}] (text_style/text_pos null khi cảnh không có chữ),
+  hook_frame0 (frame 0 có chữ/lời), hook_frame0_big (cảnh 1 có chữ kiểu big), variants[{file,duration,hook,src,text_style,text_pos,
+  frame0_big}], max_shot_len, static_ratio (thời lượng cảnh ảnh / tổng; card tính riêng ở
   card_ratio), card_ratio, tts{engine, voices [giọng thực dùng, theo thứ tự vai], roles {vai: giọng}, fallback}, music{file|null},
   captions_mode, flags ⊂ {edge_tts_fallback, no_music, static_ratio>0.3, card_ratio>0.25, shot>2.5s, no_real_footage, over_45s}.
 - Kiểm cuối: đúng size (mặc định 1080×1920), H.264 yuv420p, AAC 48kHz, ≤60s; sai → exit 4.
 Exit: 0 ok · 1 lỗi dựng/TTS · 2 reel.json sai / thiếu file nguồn · 4 kiểm cuối không đạt.
 Env: REEL_KEEP_TMP=1 giữ thư mục tạm · REEL_JOBS=n số ffmpeg chạy song song · IZI_FONTS_DIR thêm thư mục font.
 """
-import argparse, copy, json, math, os, re, shutil, subprocess, sys, tempfile, time, unicodedata, wave
+import argparse, json, math, os, re, shutil, subprocess, sys, tempfile, time, unicodedata, wave
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -77,6 +105,11 @@ IMG_EXT = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tif", ".tiff"}
 BASE_SCALE = 1.25                            # ảnh/card dựng nền lớn hơn khung 25% để zoom không vỡ
 POS_Y = {"top": 0.24, "center": 0.56, "bottom": 0.74}   # tâm dọc của phụ đề (tỉ lệ chiều cao) — tránh vùng UI của TikTok/Reels
 TITLE_Y = 0.11                               # mép trên tiêu đề "text"
+TEXT_Y = {"center": 0.42, "bottom": 0.72}    # tâm dọc chữ "text" khi text_pos center/bottom (top = mép trên ở TITLE_Y)
+TEXT_STYLES = ("title", "big")               # title = chữ đen nền trắng nhỏ (mặc định cũ) · big = chữ trắng viền dày ~1,6× phụ đề
+TEXT_POS = ("top", "center", "bottom")
+BIG_SCALE, TITLE_SCALE = 1.6, 0.78           # cỡ chữ "text" mặc định = hệ số × captions.size
+HOOK_SCENE_KEYS = ("src", "in", "out", "fit", "zoom", "speed", "dur", "card", "text_pos", "text_size", "text_style")
 WEIGHTS = {"thin": 100, "extralight": 200, "light": 300, "regular": 400, "medium": 500, "semibold": 600, "bold": 700,
            "extrabold": 800, "black": 900, "heavy": 900}
 # Font theo ngôn ngữ (tên trong mkt/assets/fonts do fetch-assets.sh tải) rồi tới font hệ thống có dấu tiếng Việt/Hàn/Nhật.
@@ -238,12 +271,52 @@ def wrap_tokens(tokens, sep, font, max_w):
     if cur: lines.append(cur)
     return lines
 
-def draw_text_block(tokens, sep, fref, size, max_w, colors, stroke=0, stroke_color=(0, 0, 0, 255), shadow=True, max_lines=3):
-    """Vẽ khối chữ căn giữa → ảnh RGBA cắt sát. colors: list màu cho từng token (theo thứ tự)."""
+def _short_word(t):
+    """Từ "ngắn" không được đứng một mình / treo cuối dòng: ≤1 chữ-số (vd "A", "B", "1", "à")."""
+    return len(re.sub(r"[\W_]", "", t)) <= 1
+
+def wrap_balanced(tokens, sep, font, max_w):
+    """Xuống dòng cân: giữ số dòng tối thiểu của cách ngắt tham lam, chia sao cho các dòng dài gần bằng nhau;
+    phạt nặng dòng chỉ có một từ ngắn và từ ngắn (vd "A") treo cuối dòng (trừ dòng cuối). ja/zh (sep "") chỉ cân."""
+    greedy = wrap_tokens(tokens, sep, font, max_w)
+    n, T = len(greedy), len(tokens)
+    if T <= 1 or n <= 1: return greedy
+    wc = {}
+    def w(i, j):
+        if (i, j) not in wc: wc[(i, j)] = font.getlength(sep.join(tokens[i:j]))
+        return wc[(i, j)]
+    target = w(0, T) / n; INF = float("inf"); P = (max_w * 2.0) ** 2
+    def cost(i, j, last):
+        lw = w(i, j)
+        if lw > max_w and j - i > 1: return INF
+        c = (target - lw) ** 2
+        if sep:
+            if j - i == 1 and _short_word(tokens[i]): c += P
+            if not last and _short_word(tokens[j - 1]): c += P
+            if last and j - i == 1 and T > 2: c += (target * 0.6) ** 2      # dòng cuối mồ côi một từ
+        return c
+    best = [[INF] * (T + 1) for _ in range(n + 1)]; back = [[0] * (T + 1) for _ in range(n + 1)]
+    best[0][0] = 0.0
+    for k in range(1, n + 1):
+        for j in range(k, T + 1):
+            for i in range(k - 1, j):
+                if best[k - 1][i] == INF: continue
+                c = best[k - 1][i] + cost(i, j, k == n)
+                if c < best[k][j]: best[k][j], back[k][j] = c, i
+    if best[n][T] == INF: return greedy
+    cuts, j = [], T
+    for k in range(n, 0, -1):
+        i = back[k][j]; cuts.append(tokens[i:j]); j = i
+    return cuts[::-1]
+
+def draw_text_block(tokens, sep, fref, size, max_w, colors, stroke=0, stroke_color=(0, 0, 0, 255), shadow=True, max_lines=3,
+                    balance=False):
+    """Vẽ khối chữ căn giữa → ảnh RGBA cắt sát. colors: list màu cho từng token (theo thứ tự).
+    balance=True: xuống dòng cân (wrap_balanced) thay vì tham lam."""
     from PIL import Image, ImageDraw, ImageFilter
-    s = size
+    s = size; wrap = wrap_balanced if balance else wrap_tokens
     while True:
-        f = fref.get(s); lines = wrap_tokens(tokens, sep, f, max_w - 2 * stroke)
+        f = fref.get(s); lines = wrap(tokens, sep, f, max_w - 2 * stroke)
         too_wide = any(f.getlength(sep.join(l)) + 2 * stroke > max_w for l in lines)
         if (len(lines) <= max_lines and not too_wide) or s <= size * 0.55: break
         s = int(s * 0.9)
@@ -279,14 +352,22 @@ def caption_png(group_tokens, sep, fref, cap, W, path):
     img.save(path); return img.size
 
 def title_png(text, lang, fref, size, W, path):
-    """Tiêu đề trên cùng kiểu chữ-nền-trắng của TikTok."""
+    """Tiêu đề kiểu chữ-nền-trắng của TikTok (text_style "title")."""
     from PIL import Image, ImageDraw
     toks, sep = tokens_of(text, lang)
-    inner = draw_text_block(toks, sep, fref, size, int(W * 0.80), [(17, 17, 17, 255)], stroke=0, shadow=False)
+    inner = draw_text_block(toks, sep, fref, size, int(W * 0.80), [(17, 17, 17, 255)], stroke=0, shadow=False, balance=True)
     px, py = int(size * 0.45), int(size * 0.22)
     box = Image.new("RGBA", (inner.width + 2 * px, inner.height + 2 * py), (0, 0, 0, 0))
     ImageDraw.Draw(box).rounded_rectangle([0, 0, box.width - 1, box.height - 1], radius=int(size * 0.35), fill=(255, 255, 255, 240))
     box.alpha_composite(inner, (px, py)); box.save(path); return box.size
+
+def big_png(text, lang, fref, size, cap, W, path):
+    """Chữ to (text_style "big"): màu chữ phụ đề, viền đen dày + bóng, tối đa 4 dòng xuống dòng cân — hook frame 0, số đếm ngược."""
+    toks, sep = tokens_of(text, lang)
+    stroke = max(int(cap.get("stroke", 8) * 1.5), int(size * 0.11))
+    img = draw_text_block(toks, sep, fref, size, int(W * 0.84), [hex_rgba(cap.get("color", "#FFFFFF"))], stroke=stroke,
+                          shadow=True, max_lines=4, balance=True)
+    img.save(path); return img.size
 
 
 # ---------------- nền ảnh / card ----------------
@@ -312,7 +393,7 @@ def card_base(card, lang, fref, W, H, path):
     if text:
         toks, sep = tokens_of(text, lang)
         blk = draw_text_block(toks, sep, fref, int(card.get("size", 96) * BASE_SCALE), int(W * 0.82 * BASE_SCALE),
-                              [hex_rgba(card.get("color", "#FFFFFF"))], stroke=0, shadow=False, max_lines=6)
+                              [hex_rgba(card.get("color", "#FFFFFF"))], stroke=0, shadow=False, max_lines=6, balance=True)
         bg.alpha_composite(blk, ((Wb - blk.width) // 2, int(Hb * 0.46 - blk.height / 2)))
     bg.convert("RGB").save(path)
 
@@ -417,44 +498,73 @@ def resolve_path(p, reel_dir):
     b = os.path.abspath(os.path.join(reel_dir, p))
     return b if os.path.exists(b) else a
 
-def load_scenes(reel, reel_dir, W, H):
-    scenes = []
-    for i, s in enumerate(reel.get("scenes") or []):
-        sc = {"i": i, "say": unicodedata.normalize("NFC", s.get("say") or ""), "text": unicodedata.normalize("NFC", s.get("text") or ""),
-              "zoom": s.get("zoom"), "speed": float(s.get("speed") or 1.0), "dur_req": s.get("dur"), "fit": s.get("fit", "auto"),
-              "keep_audio": bool(s.get("keep_audio")), "raw": s}
-        if s.get("card") is not None:
-            sc["type"] = "card"; sc["card"] = dict(s["card"]) if isinstance(s["card"], dict) else {"text": str(s["card"])}
-            sc["card"]["text"] = unicodedata.normalize("NFC", sc["card"].get("text", ""))
-        else:
-            src = resolve_path(s.get("src"), reel_dir)
-            if not src: raise ReelError(f"cảnh {i + 1}: thiếu 'src' hoặc 'card'", 2)
-            if not os.path.exists(src): raise ReelError(f"cảnh {i + 1}: không thấy file nguồn {s.get('src')}", 2)
-            sc["src"] = src; ext = os.path.splitext(src)[1].lower()
-            if ext in IMG_EXT:
-                sc["type"] = "image"
-                from PIL import Image
-                with Image.open(src) as im: sw, shh = im.size
-            else:
-                pr = probe(src)
-                if not pr["video"]: raise ReelError(f"cảnh {i + 1}: {s.get('src')} không có hình", 2)
-                sc["type"] = "video"; sc["probe"] = pr; sw, shh = pr["w"], pr["h"]
-                if pr["video"].get("codec_name") in ("png", "mjpeg") and pr["duration"] < 0.1:  # ảnh lạ đuôi
-                    sc["type"] = "image"
-            if sc["fit"] not in ("cover", "blur"):
-                r_src, r_out = sw / float(max(1, shh)), W / float(H)
-                sc["fit"] = "blur" if abs(r_src - r_out) / r_out > 0.15 else "cover"
-            if sc["type"] == "video":
-                pd = sc["probe"]["duration"] or 0.0
-                a = float(s.get("in") or 0.0); b = float(s.get("out") or pd or (a + 3))
-                if pd: a, b = min(a, max(0.0, pd - 0.1)), min(b, pd)
-                if b <= a: raise ReelError(f"cảnh {i + 1}: 'out' phải lớn hơn 'in'", 2)
-                sc["in"], sc["out"] = a, b
-        if sc["keep_audio"] and (sc["type"] != "video" or not sc["probe"]["audio"]):
-            log(f"cảnh {i + 1}: keep_audio nhưng nguồn không có âm thanh — bỏ"); sc["keep_audio"] = False
-        scenes.append(sc)
+def text_layout(s, i, cap, where):
+    """Kiểu chữ "text" của cảnh → (style, pos, size). Mặc định cũ: title, top, 0,78×captions.size.
+    captions.hook_style áp cho cảnh 1 (và biến thể hook) khi cảnh không ghi text_style. Sai giá trị → exit 2."""
+    style = s.get("text_style") or (cap.get("hook_style") if i == 0 else None) or "title"
+    if style not in TEXT_STYLES: raise ReelError(f"{where}: text_style phải là {' | '.join(TEXT_STYLES)} (đang: {style!r})", 2)
+    pos = s.get("text_pos") or ("center" if style == "big" else "top")
+    if pos not in TEXT_POS: raise ReelError(f"{where}: text_pos phải là {' | '.join(TEXT_POS)} (đang: {pos!r})", 2)
+    size = s.get("text_size")
+    if size is not None:
+        try: size = int(size)
+        except (TypeError, ValueError): raise ReelError(f"{where}: text_size phải là số px", 2)
+        if not 16 <= size <= 600: raise ReelError(f"{where}: text_size {size} ngoài khoảng 16–600 px", 2)
+    else:
+        size = int(float(cap.get("size", 84)) * (BIG_SCALE if style == "big" else TITLE_SCALE))
+    return style, pos, size
+
+def load_scenes(reel, reel_dir, W, H, cap=None):
+    scenes = [load_scene(i, s, reel_dir, W, H, cap or {}) for i, s in enumerate(reel.get("scenes") or [])]
     if not scenes: raise ReelError("reel.json không có cảnh nào", 2)
     return scenes
+
+def hook_scene_raw(base_raw, hk):
+    """Cảnh 1 của biến thể hook: lấy cảnh 1 gốc, ghi đè các khoá hình/chữ có trong hooks[i] (src, in, out, fit, zoom, speed,
+    dur, card, text_pos, text_size, text_style, text, say). Đổi src → bỏ card và in/out cũ (thuộc clip cũ) nếu hook không ghi lại."""
+    raw = dict(base_raw)
+    if "src" in hk or "card" in hk:
+        for k in ("src", "card", "in", "out", "fit", "zoom", "speed"): raw.pop(k, None)
+    for k in HOOK_SCENE_KEYS + ("text", "say"):
+        if k in hk: raw[k] = hk[k]
+    return raw
+
+def load_scene(i, s, reel_dir, W, H, cap, where=None):
+    where = where or f"cảnh {i + 1}"
+    sc = {"i": i, "say": unicodedata.normalize("NFC", s.get("say") or ""), "text": unicodedata.normalize("NFC", s.get("text") or ""),
+          "zoom": s.get("zoom"), "speed": float(s.get("speed") or 1.0), "dur_req": s.get("dur"), "fit": s.get("fit", "auto"),
+          "keep_audio": bool(s.get("keep_audio")), "raw": s}
+    sc["text_style"], sc["text_pos"], sc["text_size"] = text_layout(s, i, cap, where)
+    if s.get("card") is not None:
+        sc["type"] = "card"; sc["card"] = dict(s["card"]) if isinstance(s["card"], dict) else {"text": str(s["card"])}
+        sc["card"]["text"] = unicodedata.normalize("NFC", sc["card"].get("text", ""))
+    else:
+        src = resolve_path(s.get("src"), reel_dir)
+        if not src: raise ReelError(f"{where}: thiếu 'src' hoặc 'card'", 2)
+        if not os.path.exists(src): raise ReelError(f"{where}: không thấy file nguồn {s.get('src')}", 2)
+        sc["src"] = src; ext = os.path.splitext(src)[1].lower()
+        if ext in IMG_EXT:
+            sc["type"] = "image"
+            from PIL import Image
+            with Image.open(src) as im: sw, shh = im.size
+        else:
+            pr = probe(src)
+            if not pr["video"]: raise ReelError(f"{where}: {s.get('src')} không có hình", 2)
+            sc["type"] = "video"; sc["probe"] = pr; sw, shh = pr["w"], pr["h"]
+            if pr["video"].get("codec_name") in ("png", "mjpeg") and pr["duration"] < 0.1:  # ảnh lạ đuôi
+                sc["type"] = "image"
+        if sc["fit"] not in ("cover", "blur"):
+            r_src, r_out = sw / float(max(1, shh)), W / float(H)
+            sc["fit"] = "blur" if abs(r_src - r_out) / r_out > 0.15 else "cover"
+        if sc["type"] == "video":
+            pd = sc["probe"]["duration"] or 0.0
+            a = float(s.get("in") or 0.0); b = float(s.get("out") or pd or (a + 3))
+            if pd: a, b = min(a, max(0.0, pd - 0.1)), min(b, pd)
+            if b <= a: raise ReelError(f"{where}: 'out' phải lớn hơn 'in'", 2)
+            sc["in"], sc["out"] = a, b
+    if sc["keep_audio"] and (sc["type"] != "video" or not sc["probe"]["audio"]):
+        log(f"{where}: keep_audio nhưng nguồn không có âm thanh — bỏ"); sc["keep_audio"] = False
+    return sc
 
 def plan_scene(sc, fps, max_shot):
     """Tính thời lượng (khung hình) và chia cú."""
@@ -527,10 +637,17 @@ def prepare_scene_assets(sc, reel, lang, cap, fonts, W, H, fps, work, tag=""):
         sc["base"] = pre + "-base.png"; image_base(sc["src"], W, H, sc["fit"], sc["base"])
     elif sc["type"] == "card":
         sc["base"] = pre + "-base.png"; card_base(sc["card"], lang, fonts["card"], W, H, sc["base"])
-    overlays = []
+    overlays = []; text_box = None
+    style, tpos, tsize = sc.get("text_style", "title"), sc.get("text_pos", "top"), sc.get("text_size") or int(cap.get("size", 84) * TITLE_SCALE)
     if sc["text"]:
-        p = pre + "-title.png"; w, h = title_png(sc["text"], lang, fonts["title"], int(cap.get("size", 84) * 0.78), W, p)
-        overlays.append({"png": p, "x": (W - w) // 2, "y": int(H * TITLE_Y), "a": 0.0, "b": sc["dur"] + 1})
+        p = pre + "-title.png"
+        if style == "big": w, h = big_png(sc["text"], lang, fonts["title"], tsize, cap, W, p)
+        else: w, h = title_png(sc["text"], lang, fonts["title"], tsize, W, p)
+        if tpos == "top": y = int(H * TITLE_Y)
+        else: y = int(H * TEXT_Y[tpos] - h / 2)
+        y = max(int(H * 0.06), min(y, int(H * 0.84) - h))   # tránh mép trên (thanh trạng thái) và vùng UI dưới của TikTok/Reels
+        overlays.append({"png": p, "x": (W - w) // 2, "y": y, "a": 0.0, "b": sc["dur"] + 1})
+        text_box = (y, y + h)
     groups, sep = caption_groups(sc["say"], lang, cap)
     words = None
     if groups and sc.get("voice_wav") and cap.get("whisper", True) is not False and not sc.get("silent"):
@@ -539,6 +656,13 @@ def prepare_scene_assets(sc, reel, lang, cap, fonts, W, H, fps, work, tag=""):
     times = group_times(groups, sep, min(vd, sc["dur"]), sc["dur"], words)
     pos = cap.get("pos", "center")
     if sc["type"] == "card" and pos == "center": pos = "bottom"   # không đè chữ của card
+    custom_text = style != "title" or tpos != "top"
+    if text_box and custom_text:                                    # chữ big / đổi vị trí → phụ đề né khối chữ
+        ch = int(cap.get("size", 84)) * 2.6
+        def hits(ps):
+            cy = H * POS_Y.get(ps, 0.56); return cy + ch / 2 > text_box[0] and cy - ch / 2 < text_box[1]
+        if hits(pos):
+            pos = next((ps for ps in ("bottom", "center", "top") if ps != pos and not hits(ps)), pos)
     sc["captions"] = []
     for gi, (g, (a, b)) in enumerate(zip(groups, times)):
         p = f"{pre}-cap{gi}.png"; w, h = caption_png(g, sep, fonts["caption"], cap, W, p)
@@ -810,7 +934,10 @@ def stats(scenes, fps, tts_info, music, cap, max_shot):
     if T > 45.0: flags.append("over_45s")
     return {"duration": round(T, 3),
             "scenes": [{"src_type": sc["type"], "dur": round(sc["dur"], 3), "shots": len(sc["shots"]),
-                        "src": os.path.relpath(sc["src"]) if sc.get("src") else None} for sc in scenes],
+                        "src": os.path.relpath(sc["src"]) if sc.get("src") else None,
+                        "text_style": sc.get("text_style") if sc["text"] else None,
+                        "text_pos": sc.get("text_pos") if sc["text"] else None} for sc in scenes],
+            "hook_frame0_big": bool(scenes[0]["text"] and scenes[0].get("text_style") == "big"),
             "max_shot_len": round(msl, 3), "static_ratio": round(by["image"] / T, 3) if T else 0.0,
             "card_ratio": round(by["card"] / T, 3) if T else 0.0,
             "tts": {"engine": tts_info.get("engine"), "voices": tts_info.get("voices", []), "roles": tts_info.get("roles", {}),
@@ -847,7 +974,16 @@ def run(a):
         if os.path.exists(mp): music = dict(mcfg, path=mp, file_rel=mcfg["file"])
         else: log(f"cảnh báo: không thấy nhạc {mcfg['file']} — dựng không nhạc (cờ no_music)")
     check_voice_cfg(reel)
-    scenes = load_scenes(reel, reel_dir, W, H)
+    if cap.get("hook_style") not in (None, "", *TEXT_STYLES):
+        raise ReelError(f"captions.hook_style phải là {' | '.join(TEXT_STYLES)} (đang: {cap.get('hook_style')!r})", 2)
+    scenes = load_scenes(reel, reel_dir, W, H, cap)
+    hooks = reel.get("hooks") or []
+    if not isinstance(hooks, list) or not all(isinstance(h, dict) for h in hooks):
+        raise ReelError('\'hooks\' phải dạng [{"text": "...", "say": "...", "src": "...", "text_style": "big"}, …]', 2)
+    hook_scenes = []                                   # kiểm sớm hình/kiểu chữ riêng của từng biến thể hook (sai → exit 2)
+    if a.hook_variants:
+        for hi, hk in enumerate(hooks):
+            hook_scenes.append(load_scene(0, hook_scene_raw(scenes[0]["raw"], hk), reel_dir, W, H, cap, where=f"hooks[{hi}]"))
     reel["_speak_scenes"] = [sc for sc in scenes if sc["say"] and not sc["keep_audio"]]
 
     if a.dry_run:
@@ -881,16 +1017,22 @@ def run(a):
                 x = vp[sc["i"]]
                 print(f"      giọng [{x['role']}]: {eng}/{x['voice']}" + (f" · style «{x['style']}»" if x["style"] else "")
                       + (f" · rate {x['rate']:g}" if abs(x["rate"] - 1.0) > 1e-6 else ""))
-            if sc["text"]: print(f"      chữ: {sc['text']}")
+            if sc["text"]: print(f"      chữ [{sc['text_style']} · {sc['text_pos']} · {sc['text_size']}px]: {sc['text']}")
             t += sc["dur"]
         if a.hook_variants:
-            for i, h in enumerate(reel.get("hooks") or []):
-                print(f"biến thể out-h{i + 2}: chữ «{h.get('text', '')}» · lời «{h.get('say', '')}» ({est_voice(h.get('say', ''), lang):.1f}s ước)")
+            for i, (h, hs) in enumerate(zip(hooks, hook_scenes)):
+                img = os.path.basename(hs["src"]) if hs.get("src") else "card: " + hs["card"].get("text", "")[:30]
+                print(f"biến thể out-h{i + 2}: chữ «{hs['text']}» [{hs['text_style']} · {hs['text_pos']} · {hs['text_size']}px] · "
+                      f"lời «{hs['say']}» ({est_voice(hs['say'], lang):.1f}s ước) · hình {img}"
+                      + (" (riêng)" if any(k in h for k in ("src", "card")) else " (như cảnh 1)"))
         print(json.dumps({"dry_run": True, "duration_est": st["duration"], "max_shot_len": st["max_shot_len"],
                           "static_ratio": st["static_ratio"], "card_ratio": st["card_ratio"], "flags": st["flags"],
                           "engine": eng, "roles": role_v,
                           "scene_voices": [{"scene": i + 1, "role": x["role"], "voice": x["voice"]} for i, x in sorted(vp.items())],
-                          "scenes": st["scenes"]}, ensure_ascii=False))
+                          "scenes": st["scenes"], "hook_frame0_big": st["hook_frame0_big"],
+                          "hook_variants": [{"file": f"out-h{i + 2}.mp4", "src": os.path.relpath(hs["src"]) if hs.get("src") else None,
+                                             "text_style": hs["text_style"] if hs["text"] else None, "text_pos": hs["text_pos"]}
+                                            for i, hs in enumerate(hook_scenes)]}, ensure_ascii=False))
         return 0
 
     out = os.path.abspath(a.out); odir = os.path.dirname(out); os.makedirs(odir, exist_ok=True)
@@ -900,10 +1042,10 @@ def run(a):
         log(f"giọng đọc ({'im lặng --no-tts' if a.no_tts else (reel.get('voice') or {}).get('engine', 'auto')})…")
         tts_info = run_tts(scenes, reel, lang, work, a.no_tts)
         for sc in scenes: plan_scene(sc, fps, max_shot)
-        texts = [sc["say"] for sc in scenes] + [h.get("say", "") for h in (reel.get("hooks") or [])]
+        texts = [sc["say"] for sc in scenes] + [h.get("say", "") for h in hooks]
         fc_cap = pick_font(cap.get("font"), lang, texts, reel_dir)
         fc_title = pick_font(cap.get("title_font") or cap.get("font"), lang, [sc["text"] for sc in scenes] +
-                             [h.get("text", "") for h in (reel.get("hooks") or [])], reel_dir)
+                             [h.get("text", "") for h in hooks], reel_dir)
         fc_card = pick_font(cap.get("title_font") or cap.get("font"), lang,
                             [sc["card"].get("text", "") for sc in scenes if sc["type"] == "card"], reel_dir)
         fonts = {"caption": fc_cap, "title": fc_title, "card": fc_card}
@@ -929,15 +1071,11 @@ def run(a):
 
         variants = []
         if a.hook_variants:
-            hooks = reel.get("hooks") or []
             if not hooks: log("--hook-variants nhưng reel.json không có 'hooks'")
             for hi, hk in enumerate(hooks):
                 vname = f"{base}-h{hi + 2}.mp4"
                 try:
-                    s0 = copy.copy(scenes[0])
-                    for k in ("voice_wav", "voice_dur", "silent", "captions", "overlays", "shot_files", "base"): s0.pop(k, None)
-                    if "say" in hk: s0["say"] = unicodedata.normalize("NFC", hk.get("say") or "")
-                    if "text" in hk: s0["text"] = unicodedata.normalize("NFC", hk.get("text") or "")
+                    s0 = hook_scenes[hi]          # cảnh 1 riêng của biến thể: hình (src/card/in/out/fit/zoom) + chữ + lời của hooks[i]
                     vs = [s0] + scenes[1:]
                     run_tts([s0], reel, lang, work, a.no_tts, tag=f"h{hi + 2}")
                     plan_scene(s0, fps, max_shot)
@@ -951,7 +1089,10 @@ def run(a):
                     concat_mux([f for sc in vs for f in sc["shot_files"]], va, vT, vname, work, f"h{hi + 2}")
                     write_srt_txt(vs, fps, os.path.splitext(vname)[0])
                     _, verrs = final_check(vname, W, H); errs += [f"{os.path.basename(vname)}: {e}" for e in verrs]
-                    variants.append({"file": os.path.basename(vname), "duration": round(vT, 3), "hook": hk})
+                    variants.append({"file": os.path.basename(vname), "duration": round(vT, 3), "hook": hk,
+                                     "src": os.path.relpath(s0["src"]) if s0.get("src") else None,
+                                     "text_style": s0["text_style"] if s0["text"] else None, "text_pos": s0["text_pos"],
+                                     "frame0_big": bool(s0["text"] and s0["text_style"] == "big")})
                     log(f"biến thể {os.path.basename(vname)} xong ({vT:.1f}s)")
                 except ReelError as e:
                     log(f"biến thể h{hi + 2} lỗi: {e}"); variants.append({"file": os.path.basename(vname), "error": str(e)}); errs.append(f"h{hi + 2}: {e}")
